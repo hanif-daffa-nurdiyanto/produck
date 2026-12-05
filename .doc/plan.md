@@ -1,6 +1,6 @@
 # Rencana Implementasi Boilerplate
 
-Status: implementasi fondasi dimulai pada versi 0.2.0. Login/session, Prisma untuk autentikasi, layout awal, token desain, Query Provider, dan placeholder tersedia. Database belum dimigrasikan; collection produk/blog, media S3, dan seeder JSON belum diimplementasikan.
+Status: implementasi sampai versi 0.3.0. Fondasi autentikasi/layout tersedia; library media S3, metadata Prisma, dan picker reusable sudah ditambahkan. Migrasi database serta pengujian integrasi S3 belum dijalankan oleh agent pada run ini. Collection produk/blog dan seeder JSON belum diimplementasikan; layout CMS masih sementara hingga referensi dipetakan.
 
 Sumber kebutuhan: [started-plan.md](./started-plan.md). Referensi desain CMS: [ref/](./ref/).
 
@@ -183,9 +183,9 @@ Model awal yang perlu disepakati sebelum membuat schema database:
 
 ### Tahap 3 — Media
 
-- [ ] Implementasikan integrasi S3, upload, daftar, pemilihan, metadata, dan penghapusan media.
-- [ ] Terapkan batas ukuran/tipe file dan pemeriksaan relasi sebelum penghapusan.
-- [ ] Sediakan komponen pemilih media untuk produk dan blog.
+- [x] Implementasikan integrasi S3, upload, daftar dengan pencarian/pagination, metadata/alt text, preview privat, pemilihan, dan penghapusan media. Verifikasi integrasi menunggu migrasi serta konfigurasi storage oleh developer.
+- [x] Terapkan batas 10 MB, deteksi isi JPEG/PNG/WebP/GIF, serta pemeriksaan relasi dan penguncian sebelum penghapusan. Collection berikutnya wajib memakai helper transaksi MediaUsage.
+- [x] Sediakan komponen MediaPicker reusable untuk produk dan blog; pemasangan pada form dilakukan saat collection terkait tersedia.
 
 ### Tahap 4 — Produk dan review
 

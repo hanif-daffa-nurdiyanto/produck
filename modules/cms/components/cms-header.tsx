@@ -13,6 +13,7 @@ const CmsHeader = async () => {
           <Link href="/cms/landing-page" className="hover:underline">Landing Page</Link>
           <Link href="/cms/about" className="hover:underline">About</Link>
           <Link href="/cms/contact" className="hover:underline">Contact</Link>
+          <Link href="/cms/media" className="hover:underline">Media</Link>
         </nav>
         <LogoutButton />
       </div>

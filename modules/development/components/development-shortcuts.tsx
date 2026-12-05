@@ -8,9 +8,10 @@ const availableFeatures = [
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
   { label: "CMS", href: "/cms" },
+  { label: "Media", href: "/cms/media" },
 ];
 
-const pendingFeatures = ["Produk", "Detail produk & review", "Blog", "Detail blog", "Media S3"];
+const pendingFeatures = ["Produk", "Detail produk & review", "Blog", "Detail blog"];
 
 const DevelopmentShortcuts = () => {
   const dialog = useRef<HTMLDialogElement>(null);
