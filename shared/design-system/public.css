@@ -1,0 +1,10 @@
+:root,
+.public-theme {
+  --background: #fafaf7;
+  --foreground: #1c2922;
+  --surface: #ffffff;
+  --primary: #284b3c;
+  --primary-foreground: #ffffff;
+  --muted: #606c64;
+  --border: #dedfd8;
+}

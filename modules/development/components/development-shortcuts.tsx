@@ -1,0 +1,51 @@
+"use client";
+
+import Link from "next/link";
+import { useId, useRef, useState } from "react";
+
+const availableFeatures = [
+  { label: "Beranda", href: "/" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
+  { label: "CMS", href: "/cms" },
+];
+
+const pendingFeatures = ["Produk", "Detail produk & review", "Blog", "Detail blog", "Media S3"];
+
+const DevelopmentShortcuts = () => {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const [feature, setFeature] = useState("");
+
+  const showNotice = (label: string) => {
+    setFeature(label);
+    dialog.current?.showModal();
+  };
+
+  return (
+    <>
+      <details className="fixed right-4 bottom-4 z-40 max-w-[calc(100vw-2rem)] border border-border bg-surface text-foreground shadow-lg">
+        <summary className="px-4 py-3 text-sm font-medium">Development · pintasan fitur</summary>
+        <nav aria-label="Pintasan development" className="flex max-h-64 max-w-sm flex-wrap gap-2 overflow-auto border-t border-border p-4">
+          {availableFeatures.map(({ label, href }) => (
+            <Link key={href} href={href} className="border border-border px-3 py-2 text-sm hover:bg-background">{label}</Link>
+          ))}
+          {pendingFeatures.map((label) => (
+            <button key={label} type="button" onClick={() => showNotice(label)}
+              className="border border-dashed border-border px-3 py-2 text-sm text-muted">{label}</button>
+          ))}
+        </nav>
+      </details>
+      <dialog ref={dialog} aria-labelledby={titleId}
+        className="fixed inset-0 m-auto w-[calc(100%_-_2rem)] max-w-md border border-border bg-surface p-8 text-foreground backdrop:bg-black/40">
+        <h2 id={titleId} className="text-xl font-medium">{feature} belum tersedia</h2>
+        <p className="mt-3 leading-7 text-muted">Fitur ini masih dalam pengembangan.</p>
+        <form method="dialog" className="mt-6">
+          <button className="bg-primary px-5 py-3 text-primary-foreground">Tutup</button>
+        </form>
+      </dialog>
+    </>
+  );
+};
+
+export { DevelopmentShortcuts };

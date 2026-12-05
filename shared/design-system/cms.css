@@ -1,0 +1,19 @@
+/* Nilai dari .doc/ref/_next/static/chunks/34roa48b-2kkc.css. */
+@font-face {
+  font-family: "CMS Google Sans";
+  src: url("/fonts/cms-google-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+.cms-theme {
+  --background: #f0ebe5;
+  --foreground: #341f16;
+  --surface: #ffffff;
+  --primary: #805231;
+  --primary-foreground: #ffffff;
+  --muted: #341f16bf;
+  --border: #bbbbbb;
+  font-family: "CMS Google Sans", Helvetica, Arial, sans-serif;
+}
