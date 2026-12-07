@@ -182,3 +182,29 @@ model Blog {
   @@index([coverId])
   @@map("blog")
 }
+
+model ContactSettings {
+  id          String   @id @default("contact")
+  email       String   @default("") @db.VarChar(254)
+  phone       String   @default("") @db.VarChar(40)
+  address     String   @default("") @db.VarChar(1000)
+  mapEmbedUrl String   @default("") @db.VarChar(8192)
+  version     Int      @default(1)
+  updatedAt   DateTime @updatedAt
+
+  @@map("contact_settings")
+}
+
+model ContactMessage {
+  id        String    @id @default(uuid())
+  name      String    @db.VarChar(100)
+  company   String    @default("") @db.VarChar(160)
+  email     String    @db.VarChar(254)
+  message   String    @db.VarChar(5000)
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([createdAt, id])
+  @@index([readAt, createdAt])
+  @@map("contact_message")
+}

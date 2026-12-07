@@ -6,6 +6,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { Prisma, PrismaClient } from "../../generated/prisma/client";
 import { loadDataset } from "./lib/dataset";
 import { seedMedia } from "./lib/seed-media";
+import { seedContact } from "./lib/seed-contact";
 
 const seedContent = async () => {
   const args = process.argv.slice(2);
@@ -15,6 +16,7 @@ const seedContent = async () => {
   const directory = args.find((arg) => !arg.startsWith("--"));
   const dataset = await loadDataset(directory ? resolve(directory) : fileURLToPath(new URL("../../seed-data/interior/", import.meta.url)));
   console.info(`Dataset valid: ${dataset.products.length} produk, ${dataset.articles.length} artikel, ${dataset.media.length} foto, ${dataset.reviews.length} review demo.`);
+  if (dataset.contact) console.info(`Kontak valid: 1 pengaturan dan ${dataset.contact.messages.length} pesan demo.`);
   if (args.includes("--check")) return;
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new SeedError("Lengkapi DATABASE_URL.");
@@ -67,9 +69,11 @@ const seedContent = async () => {
         await transaction.review.create({ data: entry });
         reviewCreated++;
       }
-      return { productCreated, articleCreated, reviewCreated };
+      const contact = dataset.contact ? await seedContact(transaction, dataset.contact) : { settingsCreated: 0, messagesCreated: 0 };
+      return { productCreated, articleCreated, reviewCreated, ...contact };
     }, { timeout: 15_000 });
     console.info(`Seed selesai. Dibuat: ${result.productCreated} produk, ${result.articleCreated} artikel, ${result.reviewCreated} review, ${mediaCreated} foto. Entri yang sudah ada dipertahankan.`);
+    if (dataset.contact) console.info(`Kontak: ${result.settingsCreated} pengaturan dan ${result.messagesCreated} pesan demo dibuat.`);
   } finally { await database.$disconnect(); }
 };
 

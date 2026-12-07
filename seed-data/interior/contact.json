@@ -1,0 +1,15 @@
+{
+  "settings": {
+    "email": "hello@example.com",
+    "phone": "+62 21 0000 0000",
+    "address": "Lokasi contoh: Gambir, Jakarta Pusat, DKI Jakarta.\nGanti dengan alamat usaha Anda melalui CMS.",
+    "mapEmbedUrl": "https://www.google.com/maps?q=Monumen%20Nasional%2C%20Jakarta&output=embed"
+  },
+  "messages": [
+    { "key": "demo-konsultasi", "name": "Pengunjung Demo 1", "company": "Perusahaan Contoh", "email": "pengunjung1@example.com", "message": "Pesan demonstrasi: saya ingin berdiskusi mengenai konsep ruang tamu minimalis. Bagaimana tahapan konsultasinya? Ini bukan permintaan pelanggan sungguhan.", "read": false },
+    { "key": "demo-dapur", "name": "Pengunjung Demo 2", "company": "", "email": "pengunjung2@example.com", "message": "Pesan demonstrasi: apakah tersedia pilihan konsep dapur untuk area yang terbatas? Saya tertarik dengan koleksi Skandinavia. Ini bukan permintaan pelanggan sungguhan.", "read": false },
+    { "key": "demo-kolaborasi", "name": "Pengunjung Demo 3", "company": "Studio Demo", "email": "pengunjung3@example.com", "message": "Pesan demonstrasi untuk menampilkan field perusahaan dan status sudah dibaca. Kami ingin mengetahui kemungkinan kolaborasi konten interior. Ini bukan penawaran sungguhan.", "read": true },
+    { "key": "demo-kamar", "name": "Pengunjung Demo 4", "company": "", "email": "pengunjung4@example.com", "message": "Pesan demonstrasi: saya tertarik dengan kamar tidur natural. Apakah konsep dapat disesuaikan dengan furnitur yang sudah ada? Ini bukan permintaan pelanggan sungguhan.", "read": false },
+    { "key": "demo-jadwal", "name": "Pengunjung Demo 5", "company": "Usaha Contoh", "email": "pengunjung5@example.com", "message": "Pesan demonstrasi dengan status sudah dibaca. Mohon informasi cara menjadwalkan diskusi mengenai ruang kerja di rumah. Ini bukan permintaan pelanggan sungguhan.", "read": true }
+  ]
+}

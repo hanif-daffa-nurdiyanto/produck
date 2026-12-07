@@ -2,7 +2,7 @@
 
 Contoh: `bun run seed:content seed-data/interior --check`, kemudian jalankan tanpa `--check` untuk menulis data. Script memerlukan Prisma Client hasil generate; mode `--check` tidak memerlukan koneksi database, Pexels, atau storage. File JSON tidak berisi credential.
 
-Setiap direktori dataset memuat lima file:
+Setiap direktori dataset memuat lima file utama serta contact.json opsional:
 
 | File | Format |
 | --- | --- |
@@ -10,6 +10,7 @@ Setiap direktori dataset memuat lima file:
 | `media.json` | Array `{ key, pexelsId, alt, photographer, sourceUrl }`. Key unik, huruf kecil/angka/tanda hubung; ID Pexels positif; sumber berupa halaman foto HTTPS di www.pexels.com. |
 | `products.json` | Array `{ slug, name, summary, description, category, status, images }`. `images` adalah array key dari media.json, maksimal 12 foto berbeda. |
 | `articles.json` | Array `{ slug, title, summary, seoTitle, seoDescription, status, cover, content }`. `cover` adalah key media. `content` adalah dokumen JSON Tiptap. |
+| `contact.json` | Opsional: `{ settings: { email, phone, address, mapEmbedUrl }, messages: [{ key, name, company, email, message, read }] }`. Boleh memakai `messages: []`. Key pesan unik; read boolean. |
 | `reviews.json` | Array `{ key, productSlug, reviewerName, rating, content }`. Key unik; productSlug harus ada di products.json; rating integer 1–5. Boleh berupa `[]`. |
 
 Slug unik per collection, maksimal 160 karakter, huruf kecil/angka dipisahkan tanda hubung. Nama/judul maksimal 160 karakter, ringkasan 500 karakter, kategori 100 karakter, SEO description 320 karakter. Status `DRAFT` atau `PUBLISHED`. Review maksimal 2.000 karakter; nama reviewer maksimal 100 karakter. Untuk deskripsi produk, sisakan ruang kredit foto dalam batas 20.000 karakter. Alt wajib terisi, maksimal 500 karakter.
@@ -23,3 +24,11 @@ Foto diunduh melalui endpoint photo ID Pexels ukuran large2x, lalu disimpan seba
 Foto berfungsi sebagai ilustrasi, bukan dokumentasi proyek asli. Semua review contoh diberi label demo. Kredit Pexels dan fotografer ada pada deskripsi produk serta akhir artikel; ubah metadata kredit sesuai foto bila mengganti ID.
 
 Gunakan `CMS_STORAGE_DRIVER=local` dengan `CMS_STORAGE_LOCAL_PATH=.storage/media` untuk development tanpa S3. Foto READY hanya dilewati bila file tersedia pada driver aktif. Jika berganti driver atau file seed hilang, seeder mengambil ulang foto tersebut tanpa mengganti ID atau relasi konten. Media upload di luar dataset tidak dimigrasikan oleh seeder.
+
+## Kontak
+
+`bun run seed:contact [directory] [--check]` hanya menulis pengaturan/pesan kontak dan tidak mengakses Pexels atau storage. Runner memakai validasi dataset bersama. `seed:content` juga memasukkan kontak bila contact.json tersedia; dataset lama tanpa file ini tetap dapat digunakan.
+
+Informasi kontak bersifat singleton (id contact), sehingga seed melewati pengaturan yang sudah ada, termasuk dari dataset lain. Pesan menggunakan UUID stabil dari namespace + key; seed ulang mempertahankan isi serta status baca pesan yang sudah ada. Tidak ada penghapusan pesan asli atau pengiriman email. Contoh interior berisi 5 pesan berlabel demo. Isi email/telepon/alamat/lokasi contoh harus diganti melalui CMS sebelum digunakan untuk usaha nyata.
+
+Settings: email maksimal 254 karakter, phone 40, address 1.000, dan URL/kode embed Google Maps 8.192. Kolom boleh kosong untuk menyembunyikannya. Pesan: nama wajib maksimal 100, perusahaan opsional maksimal 160, email valid maksimal 254, dan message wajib maksimal 5.000 karakter. Gunakan domain example.com untuk email demonstrasi.

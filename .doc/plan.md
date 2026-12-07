@@ -1,6 +1,6 @@
 # Rencana Implementasi Boilerplate
 
-Status: implementasi sampai versi 0.11.0. Fondasi, media lokal/S3, produk/review, blog/rich text, dan tampilan CMS dari referensi baru tersedia. Lima migrasi lokal sudah diterapkan, termasuk field SEO blog. Redirect CMS sudah dipindahkan ke konfigurasi Next.js; login dan halaman CMS bersession diverifikasi 200 setelah origin lokal disamakan dengan server aktif. Referensi baru sudah dipetakan ke sidebar, login, daftar collection, dan editor; verifikasi screenshot desktop/mobile masih perlu dilakukan developer karena browser automation tidak tersedia. Seeder JSON 5 produk/5 artikel dengan foto Pexels ke S3 tersedia dan dataset lolos validasi. Driver lokal ditambahkan untuk melanjutkan development selama sertifikat S3 belum diperbaiki; environment lokal diarahkan ke `.storage/media`. Seed berhasil membuat 5 produk, 5 artikel, 5 review demo, dan 5 foto; seed ulang tidak menduplikasi data. Endpoint gambar produk/artikel diverifikasi HTTP 200 dan preview privat tanpa session HTTP 401; Tema publik disamakan dengan CMS dan pagination bernomor dipakai di katalog, review, collection CMS, serta media/picker. Tujuh halaman publik diverifikasi HTTP 200; verifikasi visual dan CRUD melalui UI masih perlu dilakukan.
+Status: implementasi sampai versi 0.12.0. Fondasi, media lokal/S3, produk/review, blog/rich text, dan tampilan CMS dari referensi baru tersedia. Enam migrasi lokal sudah diterapkan, termasuk SEO blog dan kontak/inbox. Redirect CMS sudah dipindahkan ke konfigurasi Next.js; login dan halaman CMS bersession diverifikasi 200 setelah origin lokal disamakan dengan server aktif. Referensi baru sudah dipetakan ke sidebar, login, daftar collection, dan editor; verifikasi screenshot desktop/mobile masih perlu dilakukan developer karena browser automation tidak tersedia. Seeder JSON 5 produk/5 artikel dengan foto Pexels ke S3 tersedia dan dataset lolos validasi. Driver lokal ditambahkan untuk melanjutkan development selama sertifikat S3 belum diperbaiki; environment lokal diarahkan ke `.storage/media`. Seed berhasil membuat 5 produk, 5 artikel, 5 review demo, dan 5 foto; seed ulang tidak menduplikasi data. Endpoint gambar produk/artikel diverifikasi HTTP 200 dan preview privat tanpa session HTTP 401; Tema publik disamakan dengan CMS dan pagination bernomor dipakai di katalog, review, collection CMS, serta media/picker. Tujuh halaman publik diverifikasi HTTP 200; Kontak publik/CMS/inbox dan seeder kontak sudah tersedia; submit, validasi, rate limit, akses admin, konflik versi, serta status baca diverifikasi melalui HTTP. Verifikasi visual dan interaksi melalui browser masih perlu dilakukan.
 
 Sumber kebutuhan: [started-plan.md](./started-plan.md). Referensi desain CMS: [ref/](./ref/).
 
@@ -14,7 +14,7 @@ Membangun boilerplate website katalog produk dan blog dengan CMS yang dapat digu
 | --- | --- | --- |
 | Landing Page | `/` | Halaman utama yang tersusun dari section modular. |
 | About | `/about` | Informasi profil yang dapat disesuaikan per proyek. |
-| Contact | `/contact` | Informasi kontak dan tautan komunikasi sesuai kebutuhan proyek. |
+| Contact | `/contact` | Form nama/perusahaan opsional/email/pesan, informasi kontak dinamis, dan embed Google Maps. |
 | List Product | `/products` | Pencarian, filter, pagination, serta kondisi loading, kosong, dan gagal. |
 | Product Detail | `/products/[slug]` | Informasi produk, galeri, dan daftar review. |
 | List Blog | `/blog` | Daftar artikel yang sudah dipublikasikan. |
@@ -36,7 +36,7 @@ Ketentuan:
 | Login | `/cms/login` | Login admin menggunakan credential server dari `.env`. |
 | Landing Page | `/cms/landing-page` | Menu dan halaman placeholder; editor konten dikosongkan dahulu. |
 | About | `/cms/about` | Menu dan halaman placeholder; editor konten dikosongkan dahulu. |
-| Contact | `/cms/contact` | Menu dan halaman placeholder; editor konten dikosongkan dahulu. |
+| Contact | `/cms/contact` | Pengaturan email/telepon/alamat/peta dan inbox privat dengan status baca serta pagination. |
 | Media | `/cms/media` | Daftar, upload, pemilihan, dan pengelolaan media di object storage S3. |
 | Product | `/cms/products` | Collection produk: daftar, tambah, edit, hapus, dan status publikasi. |
 | Blog | `/cms/blog` | Collection artikel: daftar, tambah, edit, hapus, status publikasi, dan editor rich text. |
@@ -224,7 +224,7 @@ Model awal yang perlu disepakati sebelum membuat schema database:
 - Desain CMS perlu dibandingkan dengan source referensi baru pada viewport yang sama. Referensi sudah lengkap untuk layout/login/collection; verifikasi visual belum selesai sampai review screenshot desktop/mobile dilakukan.
 - Sidebar/layout bersama tidak reload saat navigasi client; cache yang masih tersedia langsung ditampilkan dengan background refetch sesuai kebijakan.
 - Mutation optimistis yang diterapkan dapat dipulihkan saat gagal.
-- Halaman CMS Landing Page, About, dan Contact tetap berupa placeholder sesuai cakupan awal.
+- Halaman CMS Landing Page dan About tetap placeholder; Contact sudah diimplementasikan sesuai perluasan kebutuhan pada versi 0.12.0.
 - Seeder dapat menjalankan dataset JSON yang berbeda tanpa mengubah runner dan tanpa duplikasi saat dataset yang sama dijalankan ulang.
 - Desain publik dapat disesuaikan melalui token dan komponen bersama.
 - README memuat setup, environment, seeder, versi, dan changelog setelah implementasi selesai.

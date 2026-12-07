@@ -1,6 +1,6 @@
 # Produck
 
-Versi **0.11.0** — katalog produk, blog rich text, CMS sesuai referensi baru, dan library media lokal/S3.
+Versi **0.12.0** — katalog produk, blog rich text, CMS sesuai referensi baru, dan library media lokal/S3.
 
 ## Stack
 
@@ -19,7 +19,7 @@ Gunakan Bun sesuai `packageManager` pada `package.json`.
 7. Jalankan `bun run seed:admin` untuk menyinkronkan akun admin dari `.env`.
 8. Jalankan `bun dev`, lalu buka `/` atau `/cms/login`.
 
-`db:deploy` dan `seed:admin` mengubah database. Generate client saja tidak menerapkan perubahan ke database. Untuk memperbarui instalasi versi sebelumnya, jalankan `bun install`, `bun run db:generate`, lalu `bun run db:deploy`. Lima migrasi, termasuk field SEO blog, sudah diterapkan pada database lokal selama pengerjaan sampai versi 0.7.0; instalasi lain tetap perlu menjalankan migrasinya sendiri.
+`db:deploy` dan `seed:admin` mengubah database. Generate client saja tidak menerapkan perubahan ke database. Untuk memperbarui instalasi versi sebelumnya, jalankan `bun install`, `bun run db:generate`, lalu `bun run db:deploy`. Enam migrasi, termasuk field SEO blog dan tabel kontak/inbox, sudah diterapkan pada database lokal sampai versi 0.12.0; instalasi lain tetap perlu menjalankan migrasinya sendiri.
 
 Untuk database baru yang sudah tersedia dan environment lengkap, langkah generate, migrasi, dan sinkronisasi admin dapat dijalankan sekaligus melalui `bun run db:setup`. Login memerlukan tabel autentikasi termasuk `rate-limit`; generate Prisma Client saja tidak membuat tabel database. Pada perbaikan versi 0.4.1, tiga migrasi lokal sudah diterapkan, admin disinkronkan, dan login/session/logout diverifikasi melalui endpoint server aktif. Instalasi lain tetap harus menjalankan setup masing-masing.
 
@@ -35,13 +35,14 @@ Untuk database baru yang sudah tersedia dan environment lengkap, langkah generat
 | `bun run db:setup` | Generate client, terapkan migrasi, lalu sinkronkan admin dari environment. |
 | `bun run seed:admin` | Upsert admin dari environment. |
 | `bun run seed:content` | Tambahkan dataset contoh: 5 produk, 5 artikel, 5 review demo, dan 5 foto Pexels ke driver storage aktif. |
+| `bun run seed:contact` | Isi pengaturan kontak contoh dan 5 pesan demo, tanpa Pexels/S3; boleh menambahkan direktori dataset dan `--check`. |
 | `bun run seed:content --check` | Validasi JSON dan referensi tanpa menulis database atau mengakses Pexels/S3. |
 | `bun run lint` | Pemeriksaan ESLint. |
 | `bun run build` | Build production, dijalankan developer saat diperlukan. |
 
 ## Struktur
 
-Route tipis berada di `app/(public)` dan `app/(cms)`. Logika serta komposisi halaman berada di `modules/auth`, `modules/cms`, `modules/site-pages`, `modules/media`, `modules/products`, `modules/blog`, dan `modules/development`. UI, provider, rich text, hook perubahan belum tersimpan, dan integrasi bersama berada di `shared/`. Prisma Client di `generated/prisma` diabaikan Git dan harus dihasilkan ulang setelah instalasi. Singleton database mengganti instance ketika constructor hasil generate berubah saat HMR, agar model baru tersedia tanpa mempertahankan client lama.
+Route tipis berada di `app/(public)` dan `app/(cms)`. Logika serta komposisi halaman berada di `modules/auth`, `modules/cms`, `modules/site-pages`, `modules/media`, `modules/products`, `modules/blog`, `modules/contact`, dan `modules/development`. UI, provider, rich text, hook perubahan belum tersimpan, dan integrasi bersama berada di `shared/`. Prisma Client di `generated/prisma` diabaikan Git dan harus dihasilkan ulang setelah instalasi. Singleton database mengganti instance ketika constructor hasil generate berubah saat HMR, agar model baru tersedia tanpa mempertahankan client lama.
 
 ## Autentikasi
 
@@ -118,10 +119,10 @@ Editor menggunakan perlindungan perubahan belum tersimpan yang sama dengan produ
 - Token CMS: `shared/design-system/cms.css`, mengikuti blok `.cms-shell` dari `.doc/ref/src/app/globals.css`. Font Google Sans normal/italic disalin dari referensi baru ke `public/fonts` agar runtime tidak bergantung pada folder referensi yang diabaikan Git.
 - Referensi CMS sudah diperbarui menjadi source project Intrio. Sidebar 256 px, layout responsif, header sticky, login card, list collection, input 36 px, tombol, kartu membulat, warna, dan ikon Lucide mengikuti `src/components/cms/dashboard.tsx`, `login-form.tsx`, serta primitive UI referensi. Identitas Produck dan menu Produk/Artikel/Media mengikuti domain aplikasi ini.
 - Navigasi desktop mengelompokkan Pages dan Collections dengan penghitung data; mobile memakai navigasi horizontal dan footer aksi di bawah konten. Penghitung memakai endpoint `/api/cms/summary` yang terlindungi, cache TanStack Query, dan invalidasi setelah mutation terkait.
-- Daftar produk/artikel memakai baris konten dengan aksi ikon di sisi kanan. Editor tetap memiliki tab dan panel publikasi, dengan aksi Simpan/Lihat Detail pada header sticky. Placeholder Home/Tentang/Kontak tetap kosong sesuai cakupan proyek.
+- Daftar produk/artikel memakai baris konten dengan aksi ikon di sisi kanan. Editor tetap memiliki tab dan panel publikasi, dengan aksi Simpan/Lihat Detail pada header sticky. Editor Home/Tentang tetap placeholder; Kontak memiliki pengaturan dan inbox tersendiri.
 - Kesamaan visual per viewport belum dikonfirmasi melalui screenshot karena browser automation tidak tersedia pada sesi perubahan desain ini. Review akhir desktop/mobile perlu dilakukan developer.
 - Pengecekan perubahan desain: TypeScript dan ESLint lolos; halaman login menghasilkan HTTP 200 dengan struktur card/ikon referensi, stylesheet CMS berhasil dikompilasi, dan endpoint ringkasan menolak request tanpa session dengan HTTP 401. Pengecekan ini tidak menggantikan review visual.
-- `/` memiliki landing awal; `/about` dan `/contact` masih placeholder publik.
+- `/` memiliki landing awal; `/about` masih placeholder, sedangkan `/contact` memiliki form dan informasi kontak dinamis.
 - `/cms/landing-page`, `/cms/about`, dan `/cms/contact` merupakan placeholder terlindungi tanpa editor, sesuai rencana.
 - `/cms/media` menyediakan library gambar lokal/S3 dan picker reusable untuk integrasi collection berikutnya.
 - Collection produk dan blog, katalog/detail publik, penayangan review, dan editor rich text tersedia. Seeder JSON produk, artikel rich text, review demo, dan foto Pexels tersedia melalui `seed:content`.
@@ -154,13 +155,34 @@ Jika upload terputus, metadata tetap berstatus UPLOADING agar dapat dilacak dan 
 
 ## Tema publik dan pagination
 
-Halaman publik menggunakan token warna, font lokal Google Sans, input, dan tombol yang sama dengan CMS. Beranda, header/navigasi aktif, katalog produk/artikel, detail, review, footer, dan halaman informasi memakai panel/card putih dengan aksen cokelat serta spacing yang konsisten. Halaman informasi tetap placeholder sesuai scope proyek. Navigasi aktif memakai batas Suspense agar `usePathname` aman pada route dinamis dengan Cache Components.
+Halaman publik menggunakan token warna, font lokal Google Sans, input, dan tombol yang sama dengan CMS. Beranda, header/navigasi aktif, katalog produk/artikel, detail, review, footer, dan halaman informasi memakai panel/card putih dengan aksen cokelat serta spacing yang konsisten. Halaman Tentang tetap placeholder; halaman Kontak tersedia dengan form, informasi dinamis, dan peta. Navigasi aktif memakai batas Suspense agar `usePathname` aman pada route dinamis dengan Cache Components.
 
 Komponen `shared/ui/pagination.tsx` digunakan pada katalog produk, katalog artikel, review produk, koleksi CMS produk/artikel, dan library/picker media. Tampilannya panah kiri, nomor halaman, elipsis bila perlu, dan panah kanan; maksimum tujuh slot nomor/elipsis. Halaman aktif memiliki `aria-current`, arah yang tidak tersedia dinonaktifkan, dan pagination media memakai tombol `type=button` agar tidak menyimpan form editor. Navigasi publik mempertahankan filter pencarian/kategori melalui URL; review mempertahankan anchor menuju bagian ulasan.
 
 Verifikasi versi 0.11.0: TypeScript, ESLint terarah, dan pemeriksaan rentang/markup pagination lolos. Tujuh halaman publik (beranda, produk, artikel, tentang, kontak, dan kedua detail contoh) mengembalikan HTTP 200. Verifikasi visual desktop/mobile serta interaksi klik melalui browser masih perlu dilakukan karena browser automation tidak tersedia pada sesi ini; tidak dijalankan build panjang.
 
+## Kontak dan inbox CMS
+
+Halaman `/contact` memuat form nama, perusahaan opsional, email, pesan, dan tombol kirim. Pesan disimpan di PostgreSQL dan dapat dibaca melalui `/cms/contact` → Pesan masuk. Tidak ada notifikasi SMTP atau pengiriman email otomatis. Tombol Balas melalui email membuka aplikasi email admin.
+
+Tab Informasi kontak mengatur email, telepon, alamat, dan embed Google Maps. Kolom kosong disembunyikan di halaman publik. Peta menerima URL HTTPS embed Google Maps atau kode iframe dari Google Maps → Bagikan → Sematkan peta. Server hanya menyimpan URL `src` yang lolos daftar host/path Google, bukan HTML iframe atau atribut lain. Preview memakai URL tervalidasi yang sama. Penyimpanan memakai nomor versi untuk menolak perubahan dari editor lama; header menampilkan tombol Simpan perubahan hanya ketika ada perubahan.
+
+`POST /api/contact` menerima JSON dengan header `X-Contact-Request: 1`. Validasi server membatasi nama 100 karakter, perusahaan 160, email 254, pesan 5.000, dan body 32 KB. Origin browser harus sesuai `BETTER_AUTH_URL`. Honeypot menyaring isian bot sederhana; rate limit atomik database membatasi 5 pesan per email dalam 10 menit (HTTP 429 + Retry-After). Ini pembatasan dasar, belum CAPTCHA atau pembatasan global/IP. Data pesan tidak dikembalikan oleh endpoint publik.
+
+Endpoint `/api/cms/contact` (GET/PATCH), `/api/cms/contact/messages?page=1` (GET), dan `/api/cms/contact/messages/[id]` (PATCH `{ "read": true/false }`) memerlukan session admin. Mutation CMS memerlukan `X-CMS-Request: 1` dan pemeriksaan origin. Inbox memuat 10 pesan per halaman, status sudah/belum dibaca, serta pagination bersama.
+
+Jalankan `bun run db:generate` dan `bun run db:deploy` pada instalasi lain, lalu `bun run seed:contact`. Untuk validasi saja gunakan `bun run seed:contact --check`; dataset alternatif bisa diberikan sebagai argumen direktori. `seed:content` juga memuat kontak jika tersedia. Sumber contoh: [seed-data/interior/contact.json](seed-data/interior/contact.json), berisi pengaturan dan 5 pesan berlabel demo. Email, telepon, serta lokasi seed adalah placeholder; ganti melalui CMS sebelum digunakan untuk usaha nyata. Seed ulang mempertahankan pengaturan yang sudah diedit, pesan masuk asli, dan status baca pesan yang sudah ada.
+
+Pada versi 0.12.0, migrasi lokal diterapkan dan seed kontak berhasil; seed ulang membuat 0 pengaturan/0 pesan baru. Pemeriksaan integrasi HTTP berhasil untuk submit dengan perusahaan kosong, validasi input/map, pembatasan body/origin/honeypot/rate limit, pengaturan admin dan konflik versi, inbox privat, serta perubahan status baca. Data probe dibersihkan setelah verifikasi. TypeScript dan ESLint terarah lolos; belum dilakukan build panjang atau verifikasi visual browser.
+
 ## Changelog
+
+### 0.12.0 — 7 Desember 2026
+
+- Mengimplementasikan halaman kontak dengan form publik, informasi kontak dinamis, dan embed Google Maps di dalam card informasi, tepat di bawah alamat.
+- Menambahkan pengaturan kontak dan inbox privat di CMS, status baca pesan, pagination, dirty state, dan pemeriksaan versi.
+- Menambahkan migrasi Prisma, validasi server, origin/body limit, honeypot, serta pembatasan pengiriman berbasis database.
+- Menambahkan contact.json dan `seed:contact` yang dapat diulang tanpa menimpa pengaturan atau pesan yang sudah ada; integrasi juga tersedia di `seed:content`.
 
 ### 0.11.0 — 7 Desember 2026
 

@@ -4,6 +4,8 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseProductInput } from "../../../modules/products/lib/product-validation";
 import { parseBlogInput } from "../../../modules/blog/lib/blog-validation";
+import { parseContactDetails, parseContactMessage } from "../../../modules/contact/lib/contact-validation";
+import type { ContactDetails, ContactMessageInput } from "../../../modules/contact/types";
 import type { ProductInput } from "../../../modules/products/types";
 import type { BlogInput } from "../../../modules/blog/types";
 
@@ -11,7 +13,8 @@ type SeedMedia = { key: string; pexelsId: number; alt: string; photographer: str
 type SeedProduct = ProductInput & { id: string };
 type SeedBlog = BlogInput & { id: string };
 type SeedReview = { id: string; productId: string; reviewerName: string; rating: number; content: string };
-type Dataset = { namespace: string; media: (SeedMedia & { id: string })[]; products: SeedProduct[]; articles: SeedBlog[]; reviews: SeedReview[] };
+type ContactSeed = { settings: ContactDetails; messages: (ContactMessageInput & { id: string; read: boolean })[] };
+type Dataset = { contact?: ContactSeed; namespace: string; media: (SeedMedia & { id: string })[]; products: SeedProduct[]; articles: SeedBlog[]; reviews: SeedReview[] };
 
 const seedId = (namespace: string, kind: string, key: string) => {
   const bytes = createHash("sha256").update(`${namespace}:${kind}:${key}`).digest().subarray(0, 16);
@@ -83,8 +86,27 @@ const loadDataset = async (directory: string): Promise<Dataset> => {
     return { id: seedId(namespace, "review", key), productId: product.id, reviewerName: text(item.reviewerName, "Nama reviewer", 100), rating: Number(item.rating), content: text(item.content, "Isi review", 2000) };
   });
   unique(reviews.map((item) => item.id), "Key review");
-  return { namespace, media, products, articles, reviews };
+  let contact: ContactSeed | undefined;
+  let rawContact: unknown;
+  try { rawContact = await read("contact"); }
+  catch (error) {
+    if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) throw error;
+  }
+  if (rawContact !== undefined) {
+    const value = record(rawContact);
+    const settings = parseContactDetails(value.settings);
+    if (!Array.isArray(value.messages)) throw new SeedError("messages pada contact.json harus berupa array.");
+    const messages = value.messages.map((entry) => {
+      const item = record(entry);
+      const key = text(item.key, "Key pesan kontak", 100);
+      if (typeof item.read !== "boolean") throw new SeedError("Status read pesan seed harus boolean.");
+      return { ...parseContactMessage(item), id: seedId(namespace, "contact-message", key), read: item.read };
+    });
+    unique(messages.map((item) => item.id), "Key pesan kontak");
+    contact = { settings, messages };
+  }
+  return { namespace, media, products, articles, reviews, ...(contact && { contact }) };
 };
 
 export { loadDataset };
-export type { Dataset };
+export type { Dataset, ContactSeed };

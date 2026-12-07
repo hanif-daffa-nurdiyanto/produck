@@ -1,6 +1,8 @@
-import { InformationPage } from "@/modules/site-pages";
+import { Suspense } from "react";
+import { ContactPage } from "@/modules/contact";
+import { PageSkeleton } from "@/shared/ui/page-skeleton";
 
 const metadata = { title: "Hubungi kami" };
-const ContactPage = () => <InformationPage page="contact" />;
+const Page = () => <Suspense fallback={<PageSkeleton />}><ContactPage /></Suspense>;
 
-export { metadata, ContactPage as default };
+export { metadata, Page as default };
