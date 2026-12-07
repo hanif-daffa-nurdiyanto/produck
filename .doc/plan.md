@@ -1,6 +1,6 @@
 # Rencana Implementasi Boilerplate
 
-Status: implementasi sampai versi 0.3.0. Fondasi autentikasi/layout tersedia; library media S3, metadata Prisma, dan picker reusable sudah ditambahkan. Migrasi database serta pengujian integrasi S3 belum dijalankan oleh agent pada run ini. Collection produk/blog dan seeder JSON belum diimplementasikan; layout CMS masih sementara hingga referensi dipetakan.
+Status: implementasi sampai versi 0.11.0. Fondasi, media lokal/S3, produk/review, blog/rich text, dan tampilan CMS dari referensi baru tersedia. Lima migrasi lokal sudah diterapkan, termasuk field SEO blog. Redirect CMS sudah dipindahkan ke konfigurasi Next.js; login dan halaman CMS bersession diverifikasi 200 setelah origin lokal disamakan dengan server aktif. Referensi baru sudah dipetakan ke sidebar, login, daftar collection, dan editor; verifikasi screenshot desktop/mobile masih perlu dilakukan developer karena browser automation tidak tersedia. Seeder JSON 5 produk/5 artikel dengan foto Pexels ke S3 tersedia dan dataset lolos validasi. Driver lokal ditambahkan untuk melanjutkan development selama sertifikat S3 belum diperbaiki; environment lokal diarahkan ke `.storage/media`. Seed berhasil membuat 5 produk, 5 artikel, 5 review demo, dan 5 foto; seed ulang tidak menduplikasi data. Endpoint gambar produk/artikel diverifikasi HTTP 200 dan preview privat tanpa session HTTP 401; Tema publik disamakan dengan CMS dan pagination bernomor dipakai di katalog, review, collection CMS, serta media/picker. Tujuh halaman publik diverifikasi HTTP 200; verifikasi visual dan CRUD melalui UI masih perlu dilakukan.
 
 Sumber kebutuhan: [started-plan.md](./started-plan.md). Referensi desain CMS: [ref/](./ref/).
 
@@ -60,7 +60,7 @@ Ketentuan UX:
 - Inventarisasi HTML, CSS, font, dan aset referensi sebelum membuat komponen. Gunakan nilai yang ditemukan sebagai dasar token desain CMS.
 - Struktur sidebar, tab, dan panel sticky harus mengikuti referensi ketika tersedia; jangan menggantinya dengan template dashboard pilihan sendiri.
 - Lakukan perbandingan visual pada ukuran viewport yang sama saat implementasi. Klaim kesamaan persis hanya setelah halaman yang bersesuaian tersedia dan dibandingkan.
-- Catatan hasil pemeriksaan awal: folder referensi saat ini berisi halaman publik Intrio seperti `index.html`, `project.html`, `blog.html`, dan `kontak.html`. Belum ditemukan halaman CMS, dashboard, atau login. Referensi yang ada tetap menjadi sumber visual yang ditunjuk, tetapi kesamaan struktur halaman CMS belum dapat dipastikan. Developer perlu menentukan pemetaan referensi tersebut ke CMS atau melengkapi referensi CMS sebelum layout CMS difinalkan.
+- Referensi sudah dikoreksi pada 7 Desember 2026: `.doc/ref` kini berisi source project dengan `src/components/cms/dashboard.tsx`, `login-form.tsx`, dan token `.cms-shell` pada `src/app/globals.css`. Gunakan source ini sebagai acuan utama. Pages dipetakan ke Home/Tentang/Kontak, Collections ke Produk/Artikel/Media; identitas aplikasi tetap Produck. Jangan membawa model data atau editor halaman khusus proyek referensi ke boilerplate tanpa kebutuhan baru.
 
 ### Halaman publik
 
@@ -74,7 +74,7 @@ Ketentuan UX:
 - Next.js App Router, TypeScript, dan Tailwind CSS sesuai versi yang terpasang pada proyek.
 - TanStack Query untuk data interaktif di client, cache, background refetch, dan mutation.
 - Object storage S3 untuk file media; konfigurasi dan credential hanya di server.
-- Akses data menggunakan Prisma sesuai arahan developer, dengan PostgreSQL mengikuti konfigurasi environment yang tersedia. Autentikasi/session menggunakan Better Auth. Library validasi dan editor rich text belum ditentukan.
+- Akses data menggunakan Prisma sesuai arahan developer, dengan PostgreSQL mengikuti konfigurasi environment yang tersedia. Autentikasi/session menggunakan Better Auth. Editor rich text memakai Tiptap 3 dengan validasi JSON manual berbasis struktur yang didukung.
 - Sebelum menulis kode Next.js, baca dokumentasi relevan dari `node_modules/next/dist/docs/` sesuai instruksi `AGENTS.md`.
 
 Struktur usulan mengikuti lokasi `app/` yang sudah ada:
@@ -168,16 +168,18 @@ Model awal yang perlu disepakati sebelum membuat schema database:
 ### Tahap 1 — Keputusan dan fondasi
 
 - [x] Tetapkan PostgreSQL, Prisma, dan Better Auth untuk fondasi database, akses data, dan autentikasi/session.
-- [ ] Finalkan editor rich text, validasi, serta konfigurasi integrasi S3.
-- [ ] Finalkan field produk, filter, rating review, dan format dataset.
-- [ ] Selesaikan pemetaan referensi CMS atau lengkapi halaman referensi CMS yang belum tersedia.
-- [x] Baca dokumentasi Next.js lokal yang relevan, lalu susun modul, layout awal publik/CMS, token desain, dan Query Provider. Layout CMS masih sementara hingga referensi lengkap tersedia.
+- [x] Tetapkan Tiptap 3 dan validasi JSON rich text berbasis node/mark yang didukung, dengan renderer React.
+- [ ] Verifikasi konfigurasi integrasi S3 pada penyimpanan aktif bersama developer.
+- [x] Tetapkan field produk awal (nama, slug, ringkasan, deskripsi teks, kategori, status, galeri), filter kategori, dan rating review 1–5. Harga/atribut tambahan di luar cakupan awal.
+- [x] Finalkan format dataset JSON untuk seeder.
+- [x] Petakan referensi source CMS baru ke sidebar, login, daftar, editor, serta token/primitive UI aplikasi.
+- [x] Baca dokumentasi Next.js lokal yang relevan, lalu susun modul, layout publik/CMS, token desain, dan Query Provider.
 - [x] Dokumentasikan kebutuhan environment tanpa membagikan nilai rahasia.
 
 ### Tahap 2 — Akses dan shell CMS
 
 - [x] Implementasikan login, session, proteksi server pada halaman CMS yang tersedia, dan logout. Operasi data collection belum tersedia; verifikasi integrasi menunggu setup database oleh developer.
-- [ ] Implementasikan navigasi dan layout CMS sesuai referensi yang sudah dipetakan.
+- [x] Implementasikan navigasi/sidebar, layout responsif, header sticky, login, serta kartu dan baris collection sesuai source referensi baru. Review screenshot desktop/mobile tetap pending.
 - [x] Sediakan placeholder Landing Page, About, dan Contact tanpa editor konten.
 - [x] Tambahkan tombol pintas development dan modal fitur yang belum tersedia.
 
@@ -189,21 +191,22 @@ Model awal yang perlu disepakati sebelum membuat schema database:
 
 ### Tahap 4 — Produk dan review
 
-- [ ] Implementasikan collection produk di CMS beserta validasi dan status publikasi.
-- [ ] Implementasikan list publik dengan pencarian, filter, dan pagination berbasis URL.
-- [ ] Implementasikan detail produk, galeri, dan daftar review.
-- [ ] Hubungkan cache, optimistic update yang sesuai, dan penanganan kegagalan.
+- [x] Implementasikan collection produk di CMS beserta validasi, galeri, status publikasi, dirty state, konfirmasi hapus, dan proteksi konflik versi. Tampilan sudah mengikuti pemetaan source referensi baru.
+- [x] Implementasikan list publik dengan pencarian nama/ringkasan, filter kategori, dan pagination berbasis URL.
+- [x] Implementasikan detail produk, galeri, review berpaginasi, dan rating rata-rata. Review saat ini berasal dari data tersimpan; form kirim review tidak ditambahkan.
+- [x] Hubungkan cache, optimistic update status CMS dengan rollback, invalidasi query/path, dan kondisi kosong/gagal. Pengujian integrasi diserahkan kepada developer.
 
 ### Tahap 5 — Blog
 
-- [ ] Implementasikan collection blog, editor rich text, pemilih cover, dan status publikasi.
-- [ ] Implementasikan daftar dan detail artikel publik.
-- [ ] Terapkan rendering rich text yang aman dan sinkronisasi data setelah perubahan CMS.
+- [x] Implementasikan collection blog, editor Tiptap 3 dengan tab Konten/SEO, sidebar cover, aksi Save as Draft/Publish di header, metadata SEO, tanggal publish pertama, dan konflik versi.
+- [x] Implementasikan daftar/detail publik, pencarian dan pagination berbasis URL, serta cover yang hanya bisa dibaca melalui artikel published.
+- [x] Validasi JSON rich text di server dan render elemen React tanpa HTML mentah; sinkronkan query blog/media dan revalidasi path setelah mutation.
+- [ ] Verifikasi toolbar/paste/undo, CRUD, cover S3, dan perilaku draft/published langsung di browser dengan data nyata.
 
 ### Tahap 6 — Halaman publik dan seeder
 
 - [ ] Susun Landing Page, About, dan Contact sebagai section modular dengan design system publik.
-- [ ] Implementasikan schema dataset, contoh JSON, runner seeder, dan package script.
+- [x] Implementasikan schema dataset, contoh JSON, runner seeder, dan package script.
 - [ ] Dokumentasikan cara mengganti desain, konfigurasi, dan dataset untuk proyek baru.
 
 ### Tahap 7 — Review dan dokumentasi
@@ -218,7 +221,7 @@ Model awal yang perlu disepakati sebelum membuat schema database:
 - Semua halaman publik dalam cakupan dapat diakses dengan data yang sesuai status publikasinya.
 - CMS terlindungi autentikasi dan collection produk/blog dapat mengelola data yang tersimpan secara persisten.
 - Media terhubung ke S3 dan dapat dipilih pada form produk/blog.
-- Desain CMS sudah dibandingkan dengan referensi pada viewport yang sama. Ketiadaan referensi halaman CMS tetap dicatat sebagai penghambat klaim kesamaan persis sampai diselesaikan.
+- Desain CMS perlu dibandingkan dengan source referensi baru pada viewport yang sama. Referensi sudah lengkap untuk layout/login/collection; verifikasi visual belum selesai sampai review screenshot desktop/mobile dilakukan.
 - Sidebar/layout bersama tidak reload saat navigasi client; cache yang masih tersedia langsung ditampilkan dengan background refetch sesuai kebijakan.
 - Mutation optimistis yang diterapkan dapat dipulihkan saat gagal.
 - Halaman CMS Landing Page, About, dan Contact tetap berupa placeholder sesuai cakupan awal.

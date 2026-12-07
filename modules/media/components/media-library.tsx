@@ -2,16 +2,15 @@
 
 import { MediaBrowser } from "./media-browser";
 import { MediaUpload } from "./media-upload";
+import { CmsPageHeader } from "@/shared/ui/cms/cms-page-header";
 
 const MediaLibrary = () => (
-  <div className="space-y-8">
-    <div>
-      <p className="text-xs uppercase tracking-widest text-muted">Library</p>
-      <h1 className="mt-3 text-3xl font-medium">Media</h1>
-      <p className="mt-3 text-muted">Kelola gambar untuk konten website Anda.</p>
+  <div>
+    <CmsPageHeader title="Media" description="Kelola gambar untuk konten website Anda." />
+    <div className="space-y-6">
+      <MediaUpload />
+      <section className="cms-panel p-6"><h2 className="mb-5 text-lg font-semibold">Media library</h2><MediaBrowser mode="manage" /></section>
     </div>
-    <MediaUpload />
-    <MediaBrowser mode="manage" />
   </div>
 );
 

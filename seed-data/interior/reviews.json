@@ -1,0 +1,37 @@
+[
+  {
+    "key": "review-1",
+    "productSlug": "ruang-tamu-modern-minimalis",
+    "reviewerName": "Pengguna Demo 1",
+    "rating": 5,
+    "content": "Review demonstrasi untuk menampilkan fitur rating dan ulasan. Konsep ruang mudah dipahami dan daftar rekomendasinya membantu membandingkan pilihan. Ini bukan ulasan pelanggan sungguhan."
+  },
+  {
+    "key": "review-2",
+    "productSlug": "dapur-skandinavia-fungsional",
+    "reviewerName": "Pengguna Demo 2",
+    "rating": 4,
+    "content": "Review demonstrasi untuk menampilkan fitur rating dan ulasan. Konsep ruang mudah dipahami dan daftar rekomendasinya membantu membandingkan pilihan. Ini bukan ulasan pelanggan sungguhan."
+  },
+  {
+    "key": "review-3",
+    "productSlug": "kamar-tidur-hangat-natural",
+    "reviewerName": "Pengguna Demo 3",
+    "rating": 5,
+    "content": "Review demonstrasi untuk menampilkan fitur rating dan ulasan. Konsep ruang mudah dipahami dan daftar rekomendasinya membantu membandingkan pilihan. Ini bukan ulasan pelanggan sungguhan."
+  },
+  {
+    "key": "review-4",
+    "productSlug": "kamar-mandi-finishing-marmer",
+    "reviewerName": "Pengguna Demo 4",
+    "rating": 4,
+    "content": "Review demonstrasi untuk menampilkan fitur rating dan ulasan. Konsep ruang mudah dipahami dan daftar rekomendasinya membantu membandingkan pilihan. Ini bukan ulasan pelanggan sungguhan."
+  },
+  {
+    "key": "review-5",
+    "productSlug": "ruang-kerja-kompak-produktif",
+    "reviewerName": "Pengguna Demo 5",
+    "rating": 5,
+    "content": "Review demonstrasi untuk menampilkan fitur rating dan ulasan. Konsep ruang mudah dipahami dan daftar rekomendasinya membantu membandingkan pilihan. Ini bukan ulasan pelanggan sungguhan."
+  }
+]

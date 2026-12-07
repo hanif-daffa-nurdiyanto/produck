@@ -95,9 +95,27 @@ const getMediaContent = async (id: string) => {
   await requireMediaAdmin();
   const media = await getDatabase().media.findFirst({ where: { id, status: "READY" } });
   if (!media) throw new MediaError("Media tidak ditemukan.", 404);
-  const object = await readObject(media.objectKey);
-  if (!object.Body) throw new MediaError("File tidak ditemukan.", 404);
-  return new Response(object.Body.transformToWebStream(), {
+  return streamMediaContent(media);
+};
+
+const getPublishedProductMedia = async (slug: string, id: string) => {
+  const media = await getDatabase().media.findFirst({ where: {
+    id, status: "READY", productImages: { some: { product: { slug, status: "PUBLISHED" } } },
+  } });
+  if (!media) throw new MediaError("Media tidak ditemukan.", 404);
+  return streamMediaContent(media);
+};
+
+const getPublishedBlogMedia = async (slug: string, id: string) => {
+  const media = await getDatabase().media.findFirst({ where: {
+    id, status: "READY", blogCovers: { some: { slug, status: "PUBLISHED" } },
+  } });
+  if (!media) throw new MediaError("Media tidak ditemukan.", 404);
+  return streamMediaContent(media);
+};
+
+const streamMediaContent = async (media: { objectKey: string; mimeType: string; size: number }) => {
+  return new Response(await readObject(media.objectKey), {
     headers: {
       "Content-Type": media.mimeType, "Content-Length": String(media.size),
       "Content-Disposition": "inline", "X-Content-Type-Options": "nosniff",
@@ -106,7 +124,7 @@ const getMediaContent = async (id: string) => {
   });
 };
 
-// Call inside the owner's save transaction. Shared row locks serialize usage changes with deletion.
+// Call inside the owner's save transaction. Media row locks serialize usage changes with deletion.
 const replaceMediaUsages = async (transaction: Prisma.TransactionClient, ownerType: "product" | "blog", ownerId: string, mediaIds: string[]) => {
   await requireMediaAdmin();
   const ids = [...new Set(mediaIds)].sort();
@@ -122,4 +140,4 @@ const replaceMediaUsages = async (transaction: Prisma.TransactionClient, ownerTy
   if (ids.length > 0) await transaction.mediaUsage.createMany({ data: ids.map((mediaId) => ({ mediaId, ownerType, ownerId })) });
 };
 
-export { listMedia, uploadMedia, updateMediaAlt, deleteMedia, getMediaContent, replaceMediaUsages };
+export { listMedia, uploadMedia, updateMediaAlt, deleteMedia, getMediaContent, replaceMediaUsages, getPublishedProductMedia, getPublishedBlogMedia };

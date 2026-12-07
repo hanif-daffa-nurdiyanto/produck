@@ -2,7 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { RotateCcw, Search } from "lucide-react";
 import { useId, useState } from "react";
+import { Pagination } from "@/shared/ui/pagination";
 import { PageSkeleton } from "@/shared/ui/page-skeleton";
 import { useMedia } from "../hooks/use-media";
 import { MediaRequestError } from "../lib/media-api";
@@ -20,25 +22,31 @@ const MediaBrowser = ({ mode, onSelect }: MediaBrowserProps) => {
   const query = useMedia({ search, page, readyOnly: mode === "pick" });
   const selected = query.data?.items.find((item) => item.id === selectedId);
   const pageCount = Math.max(1, Math.ceil((query.data?.total ?? 0) / (query.data?.pageSize ?? 24)));
+  const applySearch = () => {
+    setSearch(draftSearch.trim()); setPage(1); setSelectedId(null);
+  };
 
   return (
     <div className="space-y-6">
-      <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => {
-        event.preventDefault(); setSearch(draftSearch.trim()); setPage(1); setSelectedId(null);
-      }}>
+      <div role="search" aria-label="Pencarian media" className="flex flex-wrap items-end gap-3">
         <div className="min-w-0 flex-1">
           <label htmlFor={searchId} className="mb-2 block text-sm font-medium">Cari nama file</label>
           <input id={searchId} value={draftSearch} onChange={(event) => setDraftSearch(event.target.value)} maxLength={100}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+              event.preventDefault(); event.stopPropagation(); applySearch();
+            }}
             type="search" className="w-full border border-border bg-surface px-4 py-3" />
         </div>
-        <button className="border border-border px-5 py-3 text-sm">Cari</button>
-        {search.length > 0 && <button type="button" className="px-3 py-3 text-sm underline" onClick={() => {
+        <button type="button" aria-label="Cari media" title="Cari media" onClick={applySearch}
+          className="cms-button cms-button-outline cms-button-icon"><Search size={18} aria-hidden="true" /></button>
+        {search.length > 0 && <button type="button" aria-label="Reset pencarian" title="Reset pencarian" className="cms-button cms-button-outline cms-button-icon" onClick={() => {
           setSearch(""); setDraftSearch(""); setPage(1); setSelectedId(null);
-        }}>Reset</button>}
-      </form>
+        }}><RotateCcw size={18} aria-hidden="true" /></button>}
+      </div>
       {query.isPending && <PageSkeleton />}
       {query.error && (
-        <div role="alert" className="space-y-3 border border-red-700 p-4 text-sm text-red-700">
+        <div role="alert" className="space-y-3 border border-destructive p-4 text-sm text-destructive">
           <p>{query.error.message}</p>
           {query.error instanceof MediaRequestError && query.error.status === 401
             ? <Link href="/cms/login" className="underline">Login kembali</Link>
@@ -56,7 +64,7 @@ const MediaBrowser = ({ mode, onSelect }: MediaBrowserProps) => {
               <button key={item.id} type="button" disabled={query.isPlaceholderData}
                 aria-pressed={mode === "manage" ? selectedId === item.id : undefined}
                 onClick={() => { if (mode === "pick") { onSelect(item); return; } setSelectedId(item.id); }}
-                className={`min-w-0 border bg-surface text-left disabled:opacity-50 ${selectedId === item.id ? "border-primary ring-1 ring-primary" : "border-border"}`}>
+                className={`min-w-0 overflow-hidden rounded-lg border bg-surface text-left transition-colors hover:border-primary/40 disabled:opacity-50 ${selectedId === item.id ? "border-primary ring-1 ring-primary" : "border-border"}`}>
                 {item.status === "READY" ? (
                   <Image src={`/api/media/${item.id}/content`} alt="" width={320} height={240} unoptimized
                     className="aspect-4/3 w-full bg-background object-cover" />
@@ -66,13 +74,8 @@ const MediaBrowser = ({ mode, onSelect }: MediaBrowserProps) => {
               </button>
             ))}
           </div>
-          <nav aria-label="Halaman media" className="flex flex-wrap items-center justify-between gap-4 text-sm">
-            <button type="button" disabled={page <= 1 || query.isPlaceholderData} className="border border-border px-4 py-2 disabled:opacity-40"
-              onClick={() => { setPage(page - 1); setSelectedId(null); }}>Sebelumnya</button>
-            <span>Halaman {page}</span>
-            <button type="button" disabled={page >= pageCount || query.isPlaceholderData} className="border border-border px-4 py-2 disabled:opacity-40"
-              onClick={() => { setPage(page + 1); setSelectedId(null); }}>Berikutnya</button>
-          </nav>
+          <Pagination label="Halaman media" page={page} totalPages={pageCount} disabled={query.isPlaceholderData}
+            onPageChange={(next) => { setPage(next); setSelectedId(null); }} />
           {mode === "manage" && selected && <MediaDetails key={selected.id} media={selected} onDeleted={() => {
             setSelectedId(null);
             if (query.data?.items.length === 1 && page > 1) setPage(page - 1);

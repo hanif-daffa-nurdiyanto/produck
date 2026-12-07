@@ -1,4 +1,4 @@
-/* Nilai dari .doc/ref/_next/static/chunks/34roa48b-2kkc.css. */
+/* Tokens and dimensions from .doc/ref/src/app/globals.css and components/cms. */
 @font-face {
   font-family: "CMS Google Sans";
   src: url("/fonts/cms-google-sans.woff2") format("woff2");
@@ -7,13 +7,88 @@
   font-display: swap;
 }
 
-.cms-theme {
-  --background: #f0ebe5;
-  --foreground: #341f16;
+@font-face {
+  font-family: "CMS Google Sans";
+  src: url("/fonts/cms-google-sans-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root,
+.cms-theme,
+.public-theme {
+  --background: #f8f7f5;
+  --foreground: #29221d;
   --surface: #ffffff;
   --primary: #805231;
   --primary-foreground: #ffffff;
-  --muted: #341f16bf;
-  --border: #bbbbbb;
+  --secondary: #f1ece7;
+  --accent: #eee6de;
+  --muted: #786d64;
+  --border: #e7e0d9;
+  --input: #d9d0c8;
+  --ring: #a47d60;
+  --destructive: #bd3e37;
   font-family: "CMS Google Sans", Helvetica, Arial, sans-serif;
+}
+
+:is(.cms-theme, .public-theme) :where(input:not([type="file"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--input);
+  border-radius: 6px;
+  background: transparent;
+  padding: 4px 12px;
+  font-size: 14px;
+  line-height: 20px;
+  box-shadow: 0 1px 2px #0000000d;
+}
+:is(.cms-theme, .public-theme) :where(input:not([type="file"]), select) { height: 36px; }
+:is(.cms-theme, .public-theme) textarea { padding: 8px 12px; }
+:is(.cms-theme, .public-theme) :where(input, select, textarea):focus-visible {
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 50%, transparent);
+}
+:is(.cms-theme, .public-theme) :where(input, select, textarea):disabled { opacity: .5; }
+:is(.cms-theme, .public-theme) :where(input, textarea)::placeholder { color: var(--muted); }
+:is(.cms-theme, .public-theme) input.cms-input-icon { padding-left: 36px; }
+@layer components {
+.cms-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 8px;
+  height: 36px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  transition: background-color .15s, color .15s;
+}
+.cms-button:disabled { pointer-events: none; opacity: .5; }
+.cms-button-primary { background: var(--primary); color: var(--primary-foreground); }
+.cms-button-primary:hover { background: color-mix(in srgb, var(--primary) 90%, transparent); }
+.cms-button-outline { border: 1px solid var(--input); background: var(--background); }
+.cms-button-outline:hover, .cms-button-ghost:hover { background: var(--accent); }
+.cms-button-destructive { background: var(--destructive); color: white; }
+.cms-button-icon { width: 36px; padding: 0; }
+}
+.cms-theme .cms-panel { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: 0 1px 3px 0 #0000001a, 0 1px 2px -1px #0000001a; }
+.cms-theme dialog { border-radius: 12px; }
+.cms-theme :where([role="tablist"]) { gap: 4px; }
+.cms-theme :where([role="tab"]) { border-radius: 6px 6px 0 0; font-weight: 500; padding: 10px 16px; font-size: 14px; }
+.cms-theme :where([role="tab"][aria-selected="true"]) { background: var(--secondary); }
+.cms-theme .cms-editor-grid { gap: 24px; }
+.cms-theme .cms-editor-grid > aside { border-radius: 12px; top: 96px; }
+
+@media (min-width: 1024px) {
+  .cms-theme .cms-article-panel { min-height: calc(100dvh - 9rem); }
+}
+@media (min-width: 1280px) {
+  .cms-theme .cms-article-panel { min-height: calc(100dvh - 10rem); }
 }

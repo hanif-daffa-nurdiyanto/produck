@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { authClient } from "../lib/auth-client";
+import { LogOut } from "lucide-react";
+import { CmsButton } from "@/shared/ui/cms/cms-button";
 
 const LogoutButton = () => {
-  const router = useRouter();
   const queryClient = useQueryClient();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
@@ -20,8 +20,7 @@ const LogoutButton = () => {
         return;
       }
       queryClient.clear();
-      router.replace("/cms/login");
-      router.refresh();
+      window.location.replace("/cms/login");
     } catch {
       setError("Tidak dapat terhubung. Coba kembali.");
     }
@@ -29,11 +28,11 @@ const LogoutButton = () => {
 
   return (
     <div>
-      <button type="button" onClick={logout} disabled={pending}
-        className="border border-border px-4 py-2 text-sm disabled:opacity-60">
+      <CmsButton variant="ghost" onClick={logout} disabled={pending} className="w-full justify-start">
+        <LogOut size={16} />
         {pending ? "Memproses…" : "Keluar"}
-      </button>
-      {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
+      </CmsButton>
+      {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
     </div>
   );
 };

@@ -1,12 +1,12 @@
 "use client";
 
 import { useActionState } from "react";
-import { useRouter } from "next/navigation";
+import { LockKeyhole, UserRound } from "lucide-react";
+import { CmsButton } from "@/shared/ui/cms/cms-button";
 import { useQueryClient } from "@tanstack/react-query";
 import { authClient } from "../lib/auth-client";
 
 const LoginForm = () => {
-  const router = useRouter();
   const queryClient = useQueryClient();
   const [error, submit, pending] = useActionState(async (_previous: string, formData: FormData) => {
     try {
@@ -17,8 +17,7 @@ const LoginForm = () => {
       });
       if (error) return "Login gagal. Periksa email dan password atau coba kembali nanti.";
       queryClient.clear();
-      router.replace("/cms");
-      router.refresh();
+      window.location.replace("/cms");
       return "";
     } catch {
       return "Tidak dapat terhubung. Silakan coba kembali.";
@@ -26,22 +25,21 @@ const LoginForm = () => {
   }, "");
 
   return (
-    <form action={submit} className="mt-8 space-y-5" aria-busy={pending}>
+    <form action={submit} className="space-y-5" aria-busy={pending}>
       <div className="space-y-2">
-        <label htmlFor="email" className="block text-sm font-medium">Email</label>
-        <input id="email" name="email" type="email" autoComplete="username" required maxLength={254}
-          className="w-full border border-border bg-surface px-4 py-3" />
+        <label htmlFor="email" className="block text-sm leading-none font-medium">Email</label>
+        <div className="relative"><UserRound size={17} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
+          <input id="email" name="email" type="email" autoComplete="username" placeholder="Masukkan email" required maxLength={254} disabled={pending} className="cms-input-icon" />
+        </div>
       </div>
       <div className="space-y-2">
-        <label htmlFor="password" className="block text-sm font-medium">Password</label>
-        <input id="password" name="password" type="password" autoComplete="current-password" required maxLength={128}
-          className="w-full border border-border bg-surface px-4 py-3" />
+        <label htmlFor="password" className="block text-sm leading-none font-medium">Password</label>
+        <div className="relative"><LockKeyhole size={17} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
+          <input id="password" name="password" type="password" autoComplete="current-password" placeholder="Masukkan password" required maxLength={128} disabled={pending} className="cms-input-icon" />
+        </div>
       </div>
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      <button type="submit" disabled={pending}
-        className="w-full bg-primary px-5 py-3 text-primary-foreground disabled:cursor-wait disabled:opacity-60">
-        {pending ? "Memproses…" : "Masuk"}
-      </button>
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      <CmsButton type="submit" disabled={pending} className="w-full">{pending ? "Memeriksa..." : "Masuk"}</CmsButton>
     </form>
   );
 };

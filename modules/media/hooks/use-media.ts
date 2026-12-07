@@ -19,7 +19,7 @@ const useMediaUpload = () => {
   const [progress, setProgress] = useState(0);
   const mutation = useMutation({
     mutationFn: (file: File) => { setProgress(0); return sendMedia(file, setProgress); },
-    onSettled: () => client.invalidateQueries({ queryKey: mediaKeys.all }),
+    onSettled: () => Promise.all([client.invalidateQueries({ queryKey: mediaKeys.all }), client.invalidateQueries({ queryKey: ["cms", "counts"] })]),
   });
   return { ...mutation, progress };
 };
@@ -46,7 +46,7 @@ const useMediaAlt = () => {
     onSuccess: (saved: MediaItem) => client.setQueriesData<MediaList>({ queryKey: mediaKeys.all }, (previous) => previous && ({
       ...previous, items: previous.items.map((item) => item.id === saved.id ? saved : item),
     })),
-    onSettled: () => client.invalidateQueries({ queryKey: mediaKeys.all }),
+    onSettled: () => Promise.all([client.invalidateQueries({ queryKey: mediaKeys.all }), client.invalidateQueries({ queryKey: ["cms", "counts"] })]),
   });
 };
 
@@ -54,7 +54,7 @@ const useMediaDelete = () => {
   const client = useQueryClient();
   return useMutation({
     mutationFn: removeMedia,
-    onSettled: () => client.invalidateQueries({ queryKey: mediaKeys.all }),
+    onSettled: () => Promise.all([client.invalidateQueries({ queryKey: mediaKeys.all }), client.invalidateQueries({ queryKey: ["cms", "counts"] })]),
   });
 };
 

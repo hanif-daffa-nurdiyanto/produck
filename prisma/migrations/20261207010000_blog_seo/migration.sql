@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "blog" ADD COLUMN     "seoDescription" VARCHAR(320) NOT NULL DEFAULT '',
+ADD COLUMN     "seoTitle" VARCHAR(160) NOT NULL DEFAULT '';

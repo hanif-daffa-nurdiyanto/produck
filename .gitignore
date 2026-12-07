@@ -45,3 +45,6 @@ yarn-error.log*
 next-env.d.ts
 
 .doc/ref
+
+# Private local media (served through authenticated/public content routes)
+/.storage/

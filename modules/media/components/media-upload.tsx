@@ -1,29 +1,25 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { Upload } from "lucide-react";
+import { useId, useRef, useState } from "react";
 import { MAX_MEDIA_SIZE, MEDIA_ACCEPT } from "../constants";
 import { useMediaUpload } from "../hooks/use-media";
+import type { MediaItem } from "../types";
 
-const MediaUpload = () => {
+const MediaUpload = ({ onUploaded }: { onUploaded?: (media: MediaItem) => void }) => {
+  const inputId = useId();
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [validationError, setValidationError] = useState("");
   const upload = useMediaUpload();
 
   return (
-    <form className="border border-border bg-surface p-6" onSubmit={(event) => {
-      event.preventDefault();
-      if (!file || upload.isPending) return;
-      upload.mutate(file, { onSuccess: () => {
-        setFile(null);
-        if (input.current) input.current.value = "";
-      } });
-    }}>
-      <label htmlFor="media-upload" className="block font-medium">Upload gambar</label>
-      <p id="media-upload-help" className="mt-1 text-sm text-muted">JPEG, PNG, WebP, atau GIF. Maksimal 10 MB per file.</p>
+    <div className="cms-panel p-6">
+      <label htmlFor={inputId} className="block font-medium">Upload gambar</label>
+      <p id={`${inputId}-help`} className="mt-1 text-sm text-muted">JPEG, PNG, WebP, atau GIF. Maksimal 10 MB per file.</p>
       <div className="mt-4 flex flex-wrap items-center gap-4">
-        <input ref={input} id="media-upload" type="file" accept={MEDIA_ACCEPT} disabled={upload.isPending}
-          aria-describedby="media-upload-help" className="min-w-0 flex-1 text-sm file:mr-4 file:border file:border-border file:bg-background file:px-4 file:py-2"
+        <input ref={input} id={inputId} type="file" accept={MEDIA_ACCEPT} disabled={upload.isPending}
+          aria-describedby={`${inputId}-help`} className="min-w-0 flex-1 text-sm file:mr-4 file:border file:border-border file:bg-background file:px-4 file:py-2"
           onChange={(event) => {
             const selected = event.target.files?.[0] ?? null;
             upload.reset();
@@ -35,8 +31,17 @@ const MediaUpload = () => {
             }
             setFile(selected);
           }} />
-        <button type="submit" disabled={!file || upload.isPending}
-          className="bg-primary px-5 py-3 text-sm text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50">
+        <button type="button" disabled={!file || upload.isPending}
+          onClick={() => {
+            if (!file || upload.isPending) return;
+            upload.mutate(file, { onSuccess: (media) => {
+              setFile(null);
+              if (input.current) input.current.value = "";
+              onUploaded?.(media);
+            } });
+          }}
+          className="cms-button cms-button-primary disabled:cursor-not-allowed disabled:opacity-50">
+          <Upload size={18} aria-hidden="true" />
           {upload.isPending ? "Mengupload…" : "Upload gambar"}
         </button>
       </div>
@@ -46,9 +51,9 @@ const MediaUpload = () => {
           <progress value={upload.progress} max={100} aria-label="Progres upload" className="h-2 w-full accent-primary" />
         </div>
       )}
-      {(validationError || upload.error) && <p role="alert" className="mt-4 text-sm text-red-700">{validationError || upload.error?.message}</p>}
+      {(validationError || upload.error) && <p role="alert" className="mt-4 text-sm text-destructive">{validationError || upload.error?.message}</p>}
       {upload.isSuccess && <p role="status" className="mt-4 text-sm text-primary">Gambar berhasil disimpan.</p>}
-    </form>
+    </div>
   );
 };
 

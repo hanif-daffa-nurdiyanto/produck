@@ -1,0 +1,37 @@
+[
+  {
+    "key": "ruang-tamu",
+    "pexelsId": 29012619,
+    "alt": "Ruang tamu terang dengan sofa putih, meja bundar, dan tirai tinggi",
+    "photographer": "Beyza Kılıçdere",
+    "sourceUrl": "https://www.pexels.com/photo/bright-modern-living-room-with-soft-white-interiors-29012619/"
+  },
+  {
+    "key": "dapur",
+    "pexelsId": 19980206,
+    "alt": "Dapur minimalis dengan kabinet putih dan jendela besar",
+    "photographer": "Alex Tyson",
+    "sourceUrl": "https://www.pexels.com/photo/interior-design-of-kitchen-19980206/"
+  },
+  {
+    "key": "kamar-tidur",
+    "pexelsId": 30767888,
+    "alt": "Kamar tidur modern dengan material kayu dan warna hangat",
+    "photographer": "Jonathan Borba",
+    "sourceUrl": "https://www.pexels.com/photo/cozy-modern-bedroom-in-santa-teresa-brazil-30767888/"
+  },
+  {
+    "key": "kamar-mandi",
+    "pexelsId": 6587859,
+    "alt": "Kamar mandi kontemporer dengan dinding marmer dan dua wastafel",
+    "photographer": "Max Vakhtbovych",
+    "sourceUrl": "https://www.pexels.com/photo/contemporary-bathroom-with-shelves-and-marble-walls-6587859/"
+  },
+  {
+    "key": "ruang-kerja",
+    "pexelsId": 36123565,
+    "alt": "Meja kerja putih berkaki kayu dengan laptop, buku, dan kopi",
+    "photographer": "Letícia Alvares",
+    "sourceUrl": "https://www.pexels.com/photo/modern-workspace-with-laptop-and-books-on-desk-36123565/"
+  }
+]

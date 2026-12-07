@@ -1,10 +1,10 @@
 # Produck
 
-Versi **0.3.0** — boilerplate katalog produk dan blog dengan CMS serta library media S3.
+Versi **0.11.0** — katalog produk, blog rich text, CMS sesuai referensi baru, dan library media lokal/S3.
 
 ## Stack
 
-Next.js App Router, React, TypeScript, Tailwind CSS, TanStack Query, Prisma 7, PostgreSQL, dan Better Auth. Prisma dipertahankan pada major 7 agar sesuai dengan adapter Better Auth yang digunakan.
+Next.js App Router, React, TypeScript, Tailwind CSS, TanStack Query, Prisma 7, PostgreSQL, Better Auth, dan Tiptap 3 untuk rich text. Prisma dipertahankan pada major 7 agar sesuai dengan adapter Better Auth yang digunakan.
 
 ## Menjalankan proyek
 
@@ -12,14 +12,16 @@ Gunakan Bun sesuai `packageManager` pada `package.json`.
 
 1. Jalankan `bun install`.
 2. Jika belum memiliki `.env`, salin `.env.example` ke `.env` dan isi konfigurasi. Pertahankan konfigurasi lokal yang sudah ada.
-3. Isi `DATABASE_URL` dengan koneksi PostgreSQL dan `BETTER_AUTH_URL` dengan origin aplikasi, misalnya `http://localhost:3000`.
+3. Isi `DATABASE_URL` dengan koneksi PostgreSQL dan `BETTER_AUTH_URL` dengan origin aplikasi, termasuk port yang benar. Misalnya `http://localhost:3000`; jika dev server berjalan di `3001`, gunakan `http://localhost:3001` agar login tidak ditolak dengan `INVALID_ORIGIN`.
 4. Isi `BETTER_AUTH_SECRET` dengan secret acak minimal 32 karakter, serta `ADMIN_EMAIL`, `ADMIN_NAME`, dan `ADMIN_PASSWORD` (8–128 karakter).
 5. Jalankan `bun run db:generate` untuk menghasilkan Prisma Client.
 6. Pada database proyek yang masih baru, jalankan `bun run db:deploy` untuk menerapkan migrasi yang tersedia. Untuk database yang sudah memiliki tabel, tinjau schema dan riwayat migrasi terlebih dahulu.
 7. Jalankan `bun run seed:admin` untuk menyinkronkan akun admin dari `.env`.
 8. Jalankan `bun dev`, lalu buka `/` atau `/cms/login`.
 
-`db:deploy` dan `seed:admin` mengubah database. Keduanya tidak dijalankan oleh agent pada run implementasi media ini. Generate client dan migrasi SQL lokal tidak menerapkan perubahan ke database. Untuk memperbarui instalasi versi 0.2.0, jalankan `bun install`, `bun run db:generate`, lalu `bun run db:deploy` sebelum membuka halaman media.
+`db:deploy` dan `seed:admin` mengubah database. Generate client saja tidak menerapkan perubahan ke database. Untuk memperbarui instalasi versi sebelumnya, jalankan `bun install`, `bun run db:generate`, lalu `bun run db:deploy`. Lima migrasi, termasuk field SEO blog, sudah diterapkan pada database lokal selama pengerjaan sampai versi 0.7.0; instalasi lain tetap perlu menjalankan migrasinya sendiri.
+
+Untuk database baru yang sudah tersedia dan environment lengkap, langkah generate, migrasi, dan sinkronisasi admin dapat dijalankan sekaligus melalui `bun run db:setup`. Login memerlukan tabel autentikasi termasuk `rate-limit`; generate Prisma Client saja tidak membuat tabel database. Pada perbaikan versi 0.4.1, tiga migrasi lokal sudah diterapkan, admin disinkronkan, dan login/session/logout diverifikasi melalui endpoint server aktif. Instalasi lain tetap harus menjalankan setup masing-masing.
 
 ## Script
 
@@ -30,13 +32,16 @@ Gunakan Bun sesuai `packageManager` pada `package.json`.
 | `bun run db:validate` | Validasi schema Prisma. |
 | `bun run db:migrate --name <nama>` | Membuat dan menerapkan migrasi saat pengembangan. |
 | `bun run db:deploy` | Menerapkan migrasi yang sudah tersedia. |
+| `bun run db:setup` | Generate client, terapkan migrasi, lalu sinkronkan admin dari environment. |
 | `bun run seed:admin` | Upsert admin dari environment. |
+| `bun run seed:content` | Tambahkan dataset contoh: 5 produk, 5 artikel, 5 review demo, dan 5 foto Pexels ke driver storage aktif. |
+| `bun run seed:content --check` | Validasi JSON dan referensi tanpa menulis database atau mengakses Pexels/S3. |
 | `bun run lint` | Pemeriksaan ESLint. |
 | `bun run build` | Build production, dijalankan developer saat diperlukan. |
 
 ## Struktur
 
-Route tipis berada di `app/(public)` dan `app/(cms)`. Logika serta komposisi halaman berada di `modules/auth`, `modules/cms`, `modules/site-pages`, `modules/media`, dan `modules/development`. UI, provider, dan integrasi bersama berada di `shared/`. Prisma Client di `generated/prisma` diabaikan Git dan harus dihasilkan ulang setelah instalasi.
+Route tipis berada di `app/(public)` dan `app/(cms)`. Logika serta komposisi halaman berada di `modules/auth`, `modules/cms`, `modules/site-pages`, `modules/media`, `modules/products`, `modules/blog`, dan `modules/development`. UI, provider, rich text, hook perubahan belum tersimpan, dan integrasi bersama berada di `shared/`. Prisma Client di `generated/prisma` diabaikan Git dan harus dihasilkan ulang setelah instalasi. Singleton database mengganti instance ketika constructor hasil generate berubah saat HMR, agar model baru tersedia tanpa mempertahankan client lama.
 
 ## Autentikasi
 
@@ -46,29 +51,80 @@ Credential `.env` disinkronkan ke database oleh `seed:admin`, bukan dibaca brows
 
 Session memiliki masa berlaku delapan jam dan diperbarui setelah satu jam sesuai aktivitas. Login menggunakan cookie tanpa remember-me. Cache TanStack Query dibersihkan setelah login/logout berhasil.
 
-## Media S3
+Login/logout melakukan navigasi dokumen penuh setelah autentikasi berhasil agar draft lokal yang dipertahankan React Activity tidak tertinggal lintas session. Navigasi antarhalaman CMS tetap memakai navigasi client dan layout bersama.
+
+## Media lokal dan S3
 
 Halaman `/cms/media` menyediakan pencarian nama file, pagination, upload satu gambar, preview, perubahan alt text, dan hapus dengan konfirmasi. Format awal: JPEG, PNG, WebP, dan GIF, maksimal 10 MB. Server membatasi ukuran request dan memeriksa signature file menggunakan `file-type`; MIME dari browser tidak dijadikan sumber kebenaran.
 
-Isi `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, dan `S3_SECRET_ACCESS_KEY`. `S3_ENDPOINT` dapat dikosongkan untuk AWS atau diisi endpoint penyimpanan S3-compatible. `S3_FORCE_PATH_STYLE` default `true`; gunakan `false` jika provider mengharuskan virtual-host addressing. Credential server perlu akses PutObject, GetObject, dan DeleteObject pada prefix `media/` di bucket tersebut. Tidak diperlukan akses list bucket atau konfigurasi CORS browser karena seluruh akses S3 melalui server.
+Driver dipilih melalui `CMS_STORAGE_DRIVER=local` atau `s3` (tidak membedakan huruf besar/kecil). Jika tidak diisi, default tetap `s3` untuk kompatibilitas instalasi lama. `.env.example` dan konfigurasi development lokal saat ini menggunakan:
 
-Metadata di Prisma menyimpan object key stabil, nama asli file, MIME hasil deteksi, ukuran, alt text, dan status. Progress menunjukkan pengiriman ke aplikasi; gambar baru dianggap tersimpan setelah S3 dan metadata berhasil diperbarui. Metadata `UPLOADING` yang tersisa akibat kegagalan dapat dihapus dari library setelah 15 menit. Penghapusan yang gagal mempertahankan status `DELETING` agar dapat dicoba ulang. Jika proses terputus setelah penyimpanan S3 namun sebelum status `READY`, file belum dapat dipilih; bersihkan baris tersebut melalui library dan upload ulang bila diperlukan.
+```env
+CMS_STORAGE_DRIVER="local"
+CMS_STORAGE_LOCAL_PATH=".storage/media"
+```
 
-Endpoint `/api/media`, `/api/media/[id]`, dan `/api/media/[id]/content` memeriksa session admin; preview masih bersifat privat. Mutation memerlukan header `X-CMS-Request: 1` dan memeriksa origin jika tersedia. Data respons tidak memuat credential atau URL bertanda tangan. Halaman publik produk/blog nantinya memerlukan alur baca tersendiri yang memverifikasi status publikasi.
+Folder lokal dibuat otomatis, berada di luar `public`, dan diabaikan Git. Path relatif dihitung dari direktori kerja aplikasi/seeder. Upload, preview, cover publik, galeri, dan penghapusan tetap melewati API yang sama dengan pemeriksaan akses/status/pemakaian. File ditulis melalui file sementara lalu rename; key yang mencoba keluar dari folder storage ditolak. Driver lokal tidak memerlukan credential S3. Restart `bun dev` setelah mengganti driver/path agar instance storage memakai konfigurasi baru.
 
-`MediaPicker` diekspor dari `@/modules/media/client`. Props: `onSelect(media)`, `label?`, dan `disabled?`; hanya media `READY` yang bisa dipilih. Picker siap digunakan, tetapi belum dipasang ke form produk/blog karena collection tersebut belum diimplementasikan.
+Untuk kembali ke S3, set `CMS_STORAGE_DRIVER=s3` lalu restart server. Pergantian driver tidak otomatis memindahkan file: salin file beserta struktur object key dari `.storage/media/` ke bucket untuk mempertahankan ID/relasi media. Seeder dapat mengambil ulang foto dataset yang tidak ditemukan pada driver aktif, tetapi upload lain harus dipindahkan sendiri. Pada deployment container, folder lokal harus memakai persistent volume jika ingin file bertahan saat redeploy; driver ini terutama disiapkan untuk development sementara.
+
+Untuk driver S3, isi `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, dan `S3_SECRET_ACCESS_KEY`. `S3_ENDPOINT` dapat dikosongkan untuk AWS atau diisi endpoint penyimpanan S3-compatible. `S3_FORCE_PATH_STYLE` default `true`; gunakan `false` jika provider mengharuskan virtual-host addressing. Credential server perlu akses PutObject, GetObject (termasuk HeadObject untuk pengecekan seed), dan DeleteObject pada prefix `media/` serta `seed/` di bucket tersebut. Tidak diperlukan akses list bucket atau konfigurasi CORS browser karena seluruh akses S3 melalui server.
+
+Metadata di Prisma menyimpan object key stabil, nama asli file, MIME hasil deteksi, ukuran, alt text, dan status. Progress menunjukkan pengiriman ke aplikasi; gambar baru dianggap tersimpan setelah driver storage aktif dan metadata berhasil diperbarui. Metadata `UPLOADING` yang tersisa akibat kegagalan dapat dihapus dari library setelah 15 menit. Penghapusan yang gagal mempertahankan status `DELETING` agar dapat dicoba ulang. Jika proses terputus setelah penyimpanan file namun sebelum status `READY`, file belum dapat dipilih; bersihkan baris tersebut melalui library dan upload ulang bila diperlukan.
+
+Endpoint `/api/media`, `/api/media/[id]`, dan `/api/media/[id]/content` memeriksa session admin; preview library bersifat privat. Mutation memerlukan header `X-CMS-Request: 1` dan memeriksa origin jika tersedia. Data respons tidak memuat credential atau URL bertanda tangan. Gambar produk publik menggunakan `/api/products/[slug]/images/[id]`; cover artikel menggunakan `/api/blog/[slug]/images/[id]`. Keduanya memeriksa relasi media, status owner `PUBLISHED`, dan media `READY` pada setiap request. Respons gambar tidak disimpan di cache HTTP.
+
+`MediaPicker` diekspor dari `@/modules/media/client`. Props: `onSelect(media)`, `label?`, dan `disabled?`; hanya media `READY` yang bisa dipilih. Picker digunakan pada galeri produk dan cover blog. Dialog ditutup saat halaman disembunyikan oleh Activity.
 
 Untuk integrasi collection berikutnya, gunakan `replaceMediaUsages(transaction, "product" | "blog", ownerId, mediaIds)` dari `@/modules/media/server` di dalam transaksi penyimpanan owner. Sertakan seluruh ID media yang digunakan owner; kirim array kosong saat menghapus owner. Helper memeriksa admin, mengunci baris media, memeriksa status `READY`, lalu mengganti relasi pemakaian. Penghapusan media menolak pemakaian yang masih tercatat; foreign key menggunakan `RESTRICT`. Jangan menulis relasi pemakaian secara langsung karena perubahan relasi harus mengikuti protokol penguncian tersebut.
+
+## Produk dan review
+
+- `/cms/products`: daftar produk, pencarian, filter status, pagination, tambah, edit, publikasi/draft, dan hapus dengan konfirmasi.
+- `/cms/products/new` serta `/cms/products/[id]`: editor bertab Konten/Galeri, sidebar kategori sticky di desktop, dan aksi Save as Draft/Publish di header.
+- Field awal: nama, slug unik, ringkasan, deskripsi teks biasa, kategori, status `DRAFT`/`PUBLISHED`, dan maksimal 12 gambar berurutan. Gambar pertama menjadi cover. Nama, slug, dan kategori wajib diisi. Harga, atribut tambahan, checkout, serta rich text produk belum termasuk cakupan.
+- `/products`: katalog hasil render server dengan TanStack Query, pencarian nama/ringkasan, kategori, dan pagination. Parameter `search`, `category`, dan `page` disimpan di URL; submit filter mengembalikan halaman ke 1. Navigasi berikutnya mempertahankan layout dan cache.
+- `/products/[slug]`: galeri, deskripsi, review, rating rata-rata, serta pagination review melalui `reviewPage`. Produk draft maupun slug yang tidak ditemukan menampilkan halaman tidak ditemukan. Kategori dan API katalog hanya mengambil produk published.
+- Review dibaca dari tabel `Review`, sepuluh per halaman, dengan rating 1–5 yang dibatasi CHECK constraint di migrasi SQL. Belum ada API/form kirim review atau editor review; dataset contoh menyediakan satu review berlabel demo per produk melalui `seed:content`.
+
+Penyimpanan produk dan penggantian MediaUsage/ProductImage berada dalam satu transaksi. Hapus produk melepas pemakaian gambar dan menghapus review terkait, tetapi tidak menghapus file S3. Nomor versi mencegah editor atau aksi publikasi yang memakai data lama menimpa perubahan lain; konflik ditolak dengan status 409. Slug duplikat dan validasi input ditampilkan di field terkait. Body mutation dibatasi 128 KB.
+
+Editor menandai perubahan yang belum disimpan dan meminta konfirmasi untuk klik tautan keluar; penutupan/reload dokumen memakai peringatan browser. Navigasi back/forward mengikuti state preservation Next.js dan belum diuji langsung di browser. Form tambah direset setelah berhasil dibuat agar tidak membuka ulang produk lama saat kembali ke halaman tambah.
+
+Perubahan status di daftar CMS memakai optimistic update dengan rollback; data publik menunggu konfirmasi server. Mutation menginvalidasi query produk, dan perubahan galeri/hapus produk juga menginvalidasi query media. `revalidatePath` menandai katalog/detail publik untuk pemuatan ulang pada kunjungan berikutnya. Cache di browser pengunjung lain diperbarui sesuai refetch TanStack Query; perubahan tidak dikirim melalui push lintas browser.
+
+## Blog dan rich text
+
+- `/cms/blog`, `/cms/blog/new`, dan `/cms/blog/[id]`: collection artikel dengan pencarian, filter status, pagination, editor bertab Konten/SEO, sidebar cover sticky, aksi draft/publish di header, serta hapus dengan konfirmasi.
+- Field: judul, slug unik, ringkasan, isi JSON rich text, cover opsional, meta title, meta description, status draft/published, tanggal publikasi pertama, dan versi. Tanggal publikasi ditetapkan saat publish pertama dan dipertahankan pada edit serta siklus draft/publish berikutnya; belum ada publikasi terjadwal.
+- `/blog`: artikel published dengan pencarian judul/ringkasan dan pagination berbasis URL. `/blog/[slug]`: detail artikel, tanggal, cover, serta konten rich text. Slug yang tidak ditemukan atau draft menampilkan halaman tidak ditemukan.
+- Isi lengkap hanya diambil untuk editor/detail; respons daftar berisi metadata dan ringkasan agar tidak memuat semua dokumen JSON.
+- Cover dan MediaUsage diperbarui dalam transaksi penyimpanan artikel. Hapus artikel melepaskan pemakaian cover tanpa menghapus file media. Versi mencegah penyimpanan/hapus dari data lama, dan slug duplikat ditolak.
+- Mutation memerlukan admin, header/origin yang sesuai, serta body JSON maksimal 512 KB. Setelah berhasil, query blog/media diinvalidasi dan path publik ditandai untuk revalidasi. Editor blog menunggu hasil server sebelum menandai penyimpanan berhasil.
+
+Editor Tiptap 3 memakai `immediatelyRender: false` sesuai integrasi Next.js. Format yang didukung: paragraf, H2/H3, tebal/miring/garis bawah/coret, daftar bernomor/bullet, kutipan, blok kode, pemisah, line break, inline code, dan tautan. Toolbar menyediakan format utama, tautan, undo, serta redo; format tambahan dapat berasal dari shortcut Tiptap. Gambar inline, tabel, embed, dan HTML bebas belum didukung; gambar artikel memakai cover terpisah.
+
+`shared/rich-text/validation.ts` memvalidasi struktur dan menormalisasi JSON di server: maksimal 80.000 karakter teks, 2.000 node, dan 20 tingkat kedalaman. Node/mark yang tidak didukung ditolak, atribut yang tidak digunakan tidak diteruskan. Tautan dibatasi ke http, https, mailto, tel, dan path internal yang valid. Konten publik dirender melalui elemen React dengan teks yang di-escape, tanpa `dangerouslySetInnerHTML`.
+
+Editor artikel memakai tab Konten dan SEO, dengan cover pada sidebar kanan. Header menyediakan Save as Draft hanya saat ada perubahan serta Publish. Artikel draft yang tidak berubah tetap dapat dipublikasikan; Publish dinonaktifkan bila artikel sudah published dan tidak berubah. Save as Draft menyimpan artikel dalam status draft, termasuk bila sebelumnya published. Judul/subjudul redundan dan indikator perubahan tidak ditampilkan; pesan hasil aksi tetap tersedia.
+
+Meta title dan meta description disimpan di database, divalidasi maksimal 160/320 karakter, dan digunakan oleh generateMetadata pada artikel publik, termasuk Open Graph. Jika kosong, metadata memakai judul/ringkasan artikel.
+
+Editor menggunakan perlindungan perubahan belum tersimpan yang sama dengan produk. Setelah simpan, editor dimuat ulang dari JSON hasil server; form tambah direset setelah sukses agar tidak mengedit artikel sebelumnya saat dikunjungi kembali.
 
 ## Desain dan status fitur
 
 - Token publik: `shared/design-system/public.css`.
-- Token CMS: `shared/design-system/cms.css`, menggunakan warna dan font Google Sans dari referensi lokal. Font disalin ke `public/fonts` agar runtime tidak bergantung pada folder referensi yang diabaikan Git.
-- Layout dan navigasi CMS saat ini adalah kerangka sementara. Referensi yang tersedia berisi website publik Intrio; kesamaan persis halaman CMS belum dapat diverifikasi sampai pemetaan atau referensi CMS lengkap tersedia.
+- Token CMS: `shared/design-system/cms.css`, mengikuti blok `.cms-shell` dari `.doc/ref/src/app/globals.css`. Font Google Sans normal/italic disalin dari referensi baru ke `public/fonts` agar runtime tidak bergantung pada folder referensi yang diabaikan Git.
+- Referensi CMS sudah diperbarui menjadi source project Intrio. Sidebar 256 px, layout responsif, header sticky, login card, list collection, input 36 px, tombol, kartu membulat, warna, dan ikon Lucide mengikuti `src/components/cms/dashboard.tsx`, `login-form.tsx`, serta primitive UI referensi. Identitas Produck dan menu Produk/Artikel/Media mengikuti domain aplikasi ini.
+- Navigasi desktop mengelompokkan Pages dan Collections dengan penghitung data; mobile memakai navigasi horizontal dan footer aksi di bawah konten. Penghitung memakai endpoint `/api/cms/summary` yang terlindungi, cache TanStack Query, dan invalidasi setelah mutation terkait.
+- Daftar produk/artikel memakai baris konten dengan aksi ikon di sisi kanan. Editor tetap memiliki tab dan panel publikasi, dengan aksi Simpan/Lihat Detail pada header sticky. Placeholder Home/Tentang/Kontak tetap kosong sesuai cakupan proyek.
+- Kesamaan visual per viewport belum dikonfirmasi melalui screenshot karena browser automation tidak tersedia pada sesi perubahan desain ini. Review akhir desktop/mobile perlu dilakukan developer.
+- Pengecekan perubahan desain: TypeScript dan ESLint lolos; halaman login menghasilkan HTTP 200 dengan struktur card/ikon referensi, stylesheet CMS berhasil dikompilasi, dan endpoint ringkasan menolak request tanpa session dengan HTTP 401. Pengecekan ini tidak menggantikan review visual.
 - `/` memiliki landing awal; `/about` dan `/contact` masih placeholder publik.
 - `/cms/landing-page`, `/cms/about`, dan `/cms/contact` merupakan placeholder terlindungi tanpa editor, sesuai rencana.
-- `/cms/media` menyediakan library gambar S3 dan picker reusable untuk integrasi collection berikutnya.
-- Produk, review, blog, editor rich text, serta seeder JSON belum diimplementasikan.
+- `/cms/media` menyediakan library gambar lokal/S3 dan picker reusable untuk integrasi collection berikutnya.
+- Collection produk dan blog, katalog/detail publik, penayangan review, dan editor rich text tersedia. Seeder JSON produk, artikel rich text, review demo, dan foto Pexels tersedia melalui `seed:content`.
 - Pintasan development mengarahkan ke halaman yang tersedia dan membuka modal untuk fitur yang belum tersedia. Pintasan tidak ditampilkan pada production.
 - Query Provider mempertahankan cache client selama navigasi: `staleTime` satu menit dan `gcTime` tiga puluh menit. Query media mempertahankan data daftar saat berpindah halaman. Perubahan alt text memakai optimistic update dengan rollback field terkait; upload dan hapus menunggu konfirmasi server, lalu menyinkronkan daftar dan picker.
 
@@ -80,7 +136,128 @@ Setelah setup database, coba login salah/benar, akses langsung halaman CMS tanpa
 
 Untuk media, terapkan migrasi lalu cek upload gambar, penolakan file yang tidak didukung/lebih dari 10 MB, pencarian, pagination, alt text, serta hapus berhasil/gagal. Pastikan endpoint media menolak akses tanpa session. Verifikasi picker dan perlindungan pemakaian bersama form produk/blog setelah collection tersebut tersedia.
 
+Untuk produk, buat draft beserta galeri lalu pastikan katalog, detail slug, dan endpoint gambar publik belum membukanya. Publikasikan, coba filter/pagination dan navigasi kembali, lalu kembalikan ke draft. Coba slug duplikat, penyimpanan dari dua editor dengan versi berbeda, perubahan galeri, larangan hapus media yang sedang digunakan, dan hapus produk tanpa menghapus file S3. Isi data review untuk mengecek rata-rata dan pagination. Verifikasi browser, database, S3, serta build belum dijalankan oleh agent pada run ini.
+
+Pada run blog, migrasi lokal diterapkan, pembacaan tabel blog berhasil, `/api/blog` mengembalikan HTTP 200, dan `/api/cms/blog` tanpa session mengembalikan HTTP 401. Pemeriksaan ringkas validasi rich text mengonfirmasi penolakan node/tautan yang tidak didukung dan escaping teks HTML. Setelah client Prisma lama menyebabkan 500 saat HMR, penggantian instance diperbaiki dan endpoint diperiksa ulang hingga 200.
+
+Verifikasi browser untuk toolbar Tiptap, paste, undo/redo, cover, dirty state, konflik versi, publish/draft, serta larangan hapus cover yang masih dipakai masih perlu dijalankan developer. CRUD artikel dengan data nyata dan akses S3 belum diuji langsung pada tahap blog ini; tidak dilakukan build panjang.
+
+## Seeder konten contoh
+
+Jalankan `bun run seed:content --check` untuk memvalidasi dataset, lalu `bun run seed:content` setelah database dimigrasi dan environment terisi. Runner menambahkan **5 produk dan 5 artikel berstatus Published**, masing-masing dengan gambar, serta satu review demonstrasi per produk. Deskripsi produk tetap teks biasa sesuai editor saat ini. Artikel mencakup H2/H3, tebal, miring, garis bawah, coret, daftar berpoin/bernomor, kutipan, tautan, inline code, blok kode, garis pemisah, dan pindah baris.
+
+Foto diambil menggunakan `PEXELS_API_KEY` server, divalidasi format/ukuran, kemudian disimpan melalui driver aktif yang sama dengan media CMS: folder lokal atau bucket S3 privat. Key ini tidak dikirim ke browser. Kredit fotografer dan tautan Pexels dicantumkan pada konten; metadata sumber tersimpan di `media.json`. Dokumentasi API: [Pexels](https://www.pexels.com/api/documentation/).
+
+Data terpisah berada di [seed-data/interior](seed-data/interior). Untuk dataset lain, gunakan `bun run seed:content seed-data/nama-dataset`; formatnya dijelaskan di [seed-data/README.md](seed-data/README.md). Namespace dan key/slug menentukan UUID stabil. Menjalankan ulang melewati entri yang sudah ada sehingga perubahan CMS, status publikasi, dan relasi gambar tetap dipertahankan. Seeder tidak menghapus konten lain atau mengurangi jumlah data yang sudah ada. Ubah JSON sebelum seed pertama; mengubah JSON lalu menjalankan ulang tidak menimpa record yang sudah dibuat.
+
+Jika upload terputus, metadata tetap berstatus UPLOADING agar dapat dilacak dan dilanjutkan saat seed diulang. Foto READY digunakan kembali tanpa unduhan ulang jika file tersedia pada driver aktif; bila file tidak ada, seeder mengunduh dan menyimpannya lagi dengan ID/object key yang sama. Penulisan konten/relasinya dilakukan dalam satu transaksi setelah foto siap; bila transaksi konten gagal, media yang sudah berhasil diunggah tetap ada di library dan digunakan kembali pada percobaan berikutnya. Konflik slug dengan konten di luar namespace akan menghentikan seed sebelum upload. Untuk driver S3, sertifikat HTTPS endpoint harus valid; error `certificate has expired` perlu diselesaikan pada sertifikat/endpoint sebelum seed diulang. Pemeriksaan TLS tidak dinonaktifkan.
+
+## Tema publik dan pagination
+
+Halaman publik menggunakan token warna, font lokal Google Sans, input, dan tombol yang sama dengan CMS. Beranda, header/navigasi aktif, katalog produk/artikel, detail, review, footer, dan halaman informasi memakai panel/card putih dengan aksen cokelat serta spacing yang konsisten. Halaman informasi tetap placeholder sesuai scope proyek. Navigasi aktif memakai batas Suspense agar `usePathname` aman pada route dinamis dengan Cache Components.
+
+Komponen `shared/ui/pagination.tsx` digunakan pada katalog produk, katalog artikel, review produk, koleksi CMS produk/artikel, dan library/picker media. Tampilannya panah kiri, nomor halaman, elipsis bila perlu, dan panah kanan; maksimum tujuh slot nomor/elipsis. Halaman aktif memiliki `aria-current`, arah yang tidak tersedia dinonaktifkan, dan pagination media memakai tombol `type=button` agar tidak menyimpan form editor. Navigasi publik mempertahankan filter pencarian/kategori melalui URL; review mempertahankan anchor menuju bagian ulasan.
+
+Verifikasi versi 0.11.0: TypeScript, ESLint terarah, dan pemeriksaan rentang/markup pagination lolos. Tujuh halaman publik (beranda, produk, artikel, tentang, kontak, dan kedua detail contoh) mengembalikan HTTP 200. Verifikasi visual desktop/mobile serta interaksi klik melalui browser masih perlu dilakukan karena browser automation tidak tersedia pada sesi ini; tidak dijalankan build panjang.
+
 ## Changelog
+
+### 0.11.0 — 7 Desember 2026
+
+- Menyamakan tema publik dengan CMS memakai token warna/font/input/tombol bersama dan merapikan beranda, navigasi, katalog, detail, review, serta panel informasi.
+- Mengganti seluruh pagination produk/artikel/review/CMS/media dengan komponen nomor halaman dan elipsis yang sama, termasuk status aktif serta arah nonaktif.
+- Mempertahankan filter URL, anchor review, dan perilaku tanpa submit pada pagination dialog media.
+
+### 0.10.0 — 7 Desember 2026
+
+- Menambahkan driver media lokal privat dengan pilihan `CMS_STORAGE_DRIVER` dan folder `CMS_STORAGE_LOCAL_PATH`; driver S3 tetap tersedia.
+- Menyamakan streaming API CMS/publik, upload, penghapusan, dan seeder untuk kedua driver tanpa perubahan schema database.
+- Menambahkan penulisan lokal atomik, pembatasan object key, dan pemeriksaan keberadaan foto seed pada driver aktif.
+- Mengalihkan environment development lokal ke `.storage/media` agar pengembangan dapat dilanjutkan tanpa sertifikat S3.
+- Verifikasi lokal: seed membuat 5 produk, 5 artikel, 5 review demo, dan 5 foto; seed ulang membuat 0 entri baru. Endpoint gambar produk/artikel mengembalikan JPEG HTTP 200 dan preview privat tanpa session mengembalikan HTTP 401. TypeScript, ESLint, serta pemeriksaan operasi file lokal lolos.
+
+### 0.9.0 — 7 Desember 2026
+
+- Menambahkan seeder JSON yang dapat diganti datasetnya, validasi tanpa tulis melalui `--check`, dan identifier stabil yang mempertahankan perubahan CMS saat diulang.
+- Menyediakan 5 produk interior, 5 artikel demonstrasi rich text lengkap, serta 5 review berlabel demo.
+- Mengintegrasikan foto Pexels ke object storage S3 dengan validasi file, retry upload, metadata media, relasi pemakaian, dan kredit foto.
+
+
+### 0.8.0 — 7 Desember 2026
+
+- Menambahkan tab Cari dan Upload pada pemilih gambar; upload yang berhasil langsung dipilih untuk editor.
+- Mengganti tombol tutup, cari, reset, dan pagination media dengan ikon berlabel aksesibilitas.
+- Menghapus form bersarang pada pencarian/upload media agar dialog aman digunakan di dalam form produk maupun artikel; Enter pencarian tidak menyimpan editor.
+
+### 0.7.4 — 7 Desember 2026
+
+- Menyamakan aksi editor produk dengan artikel: Save as Draft/Publish di header dan tombol draft hanya saat ada perubahan.
+- Memindahkan kategori ke sidebar, menyembunyikan Ringkasan tanpa menghapus data tersimpan, dan mempertahankan tab Galeri.
+- Menghapus judul/keterangan editor produk yang redundan serta panel status/simpan lama.
+
+### 0.7.3 — 7 Desember 2026
+
+- Menandai pembacaan database publik blog/produk dengan `await io()` sebelum operasi Prisma agar ID internal tidak dibuat saat prerender Cache Components.
+- Mempertahankan batas Suspense dan metadata blog yang menggunakan pembacaan request-time yang sama.
+
+### 0.7.2 — 7 Desember 2026
+
+- Memperluas area Isi artikel untuk mengisi sisa tinggi viewport desktop melalui layout flex, dengan tinggi minimum editor tetap tersedia pada layar kecil.
+
+### 0.7.1 — 7 Desember 2026
+
+- Menyembunyikan sementara field Ringkasan pada editor artikel, dengan mempertahankan nilai tersimpan dan fallback metadata SEO.
+
+### 0.7.0 — 7 Desember 2026
+
+- Memindahkan cover artikel ke sidebar dan mengganti tab Cover menjadi SEO.
+- Menaruh Save as Draft dan Publish pada header; tombol draft tersembunyi jika tidak ada perubahan.
+- Menyederhanakan editor dengan menghapus subjudul Konten baru dan indikator perubahan.
+- Menambahkan penyimpanan/validasi meta title dan meta description beserta metadata halaman publik dan migrasi lokal.
+
+### 0.6.2 — 7 Desember 2026
+
+- Mengganti label toolbar rich text dengan ikon Lucide, tooltip, dan label aksesibilitas berbahasa Indonesia.
+- Merapikan ukuran tombol, jarak, dan indikator format aktif agar toolbar lebih ringkas.
+
+### 0.6.1 — 7 Desember 2026
+
+- Memindahkan redirect statis `/cms` ke `next.config.ts` dan menghapus page yang hanya memanggil `redirect()`, sehingga validator instant navigation tidak mencoba merender segment redirect tersebut.
+- Menyamakan `BETTER_AUTH_URL` lokal dengan server aktif `http://localhost:3000` untuk mengatasi `INVALID_ORIGIN`, tanpa menonaktifkan pemeriksaan origin.
+- Verifikasi server: `/cms` menghasilkan 307 ke `/cms/landing-page`, login 200, halaman CMS dengan session valid 200, dan logout session pengujian 200. Diagnostic `instant` tidak muncul pada pengecekan ulang; TypeScript dan ESLint terkait lolos.
+
+### 0.6.0 — 7 Desember 2026
+
+- Mengganti fondasi tampilan CMS dengan referensi source yang sudah dikoreksi di `.doc/ref`.
+- Menambahkan sidebar responsif 256 px, grup menu, indikator aktif, penghitung collection, dan footer aksi desktop/mobile.
+- Menyamakan token CMS, font normal/italic, login card, ukuran input/tombol, radius, shadow, header sticky, dan ikon dengan referensi.
+- Mengubah daftar collection menjadi kartu dengan baris konten dan aksi ikon, serta menyesuaikan editor produk/artikel dan library media.
+- Menambahkan primitive UI CMS bersama dan endpoint ringkasan admin dengan invalidasi cache setelah perubahan data.
+
+### 0.5.0 — 5 Desember 2026
+
+- Menambahkan collection CMS blog, editor Tiptap 3, cover MediaPicker, dirty state, dan proteksi konflik versi.
+- Menambahkan daftar/detail blog publik, pencarian/pagination URL, tanggal publikasi pertama, dan endpoint cover khusus artikel published.
+- Menambahkan validasi JSON rich text dengan batas ukuran/struktur dan renderer React tanpa HTML mentah.
+- Menghubungkan cover dengan MediaUsage dalam transaksi, invalidasi query/path, dan metadata daftar tanpa mengambil dokumen lengkap.
+- Menerapkan migrasi blog lokal dan memperbaiki singleton Prisma setelah generate client saat HMR.
+- Memindahkan hook perubahan belum tersimpan ke shared dan menutup picker saat Activity menyembunyikan halaman.
+
+### 0.4.1 — 5 Desember 2026
+
+- Memperbaiki kegagalan login lokal `P2021` dengan menerapkan migrasi pada database yang belum memiliki tabel, termasuk `rate-limit`, lalu menyinkronkan admin.
+- Menyamakan `BETTER_AUTH_URL` lokal dengan origin server aktif untuk mengatasi `INVALID_ORIGIN`.
+- Menambahkan perintah `db:setup` agar persiapan database dan akun admin dapat dijalankan secara berurutan.
+- Memverifikasi login HTTP 200, session admin valid, dan logout session pengujian HTTP 200 tanpa mencetak credential atau token.
+
+### 0.4.0 — 5 Desember 2026
+
+- Menambahkan model Product, ProductImage, dan Review serta migrasi SQL dengan batas rating 1–5.
+- Menambahkan collection produk CMS, editor bertab, galeri MediaPicker, validasi field, dirty state, dan konflik versi.
+- Menambahkan katalog publik dengan filter/pagination URL, detail produk, galeri, dan review berpaginasi.
+- Menghubungkan pemakaian media dalam transaksi dan menyediakan endpoint gambar untuk produk published.
+- Menambahkan optimistic publication status CMS, invalidasi query/path, serta fallback error dengan API `retry` Next.js terpasang.
+- Mereset form tambah setelah penyimpanan dan membersihkan state halaman melalui navigasi dokumen pada perubahan session login/logout.
 
 ### 0.3.0 — 5 Desember 2026
 
@@ -103,3 +280,5 @@ Untuk media, terapkan migrasi lalu cek upload gambar, penolakan file yang tidak 
 [TanStack Query — Advanced SSR](https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr), [Better Auth — Next.js](https://www.better-auth.com/docs/integrations/next), dan [Better Auth — Prisma](https://www.better-auth.com/docs/adapters/prisma). Dokumentasi Next.js yang dipakai berasal dari `node_modules/next/dist/docs/` sesuai versi terpasang.
 
 Integrasi media mengikuti [AWS SDK S3 v3](https://docs.aws.amazon.com/sdk-for-javascript/v3/developer-guide/javascript_s3_code_examples.html), [file-type](https://github.com/sindresorhus/file-type), dan [TanStack Query — Optimistic Updates](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates).
+
+Editor mengikuti [Tiptap — Next.js](https://tiptap.dev/docs/editor/getting-started/install/nextjs), [StarterKit](https://tiptap.dev/docs/editor/extensions/functionality/starterkit), dan [penyimpanan JSON](https://tiptap.dev/docs/guides/output-json-html).

@@ -9,9 +9,13 @@ const availableFeatures = [
   { label: "Contact", href: "/contact" },
   { label: "CMS", href: "/cms" },
   { label: "Media", href: "/cms/media" },
+  { label: "Produk", href: "/products" },
+  { label: "CMS Produk", href: "/cms/products" },
+  { label: "Blog", href: "/blog" },
+  { label: "CMS Blog", href: "/cms/blog" },
 ];
 
-const pendingFeatures = ["Produk", "Detail produk & review", "Blog", "Detail blog"];
+const pendingFeatures = ["Editor CMS Landing Page", "Editor CMS About", "Editor CMS Contact"];
 
 const DevelopmentShortcuts = () => {
   const dialog = useRef<HTMLDialogElement>(null);

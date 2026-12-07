@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
+import { LockKeyhole } from "lucide-react";
 import { getAdminSession } from "../lib/session";
 import { LoginForm } from "./login-form";
 
@@ -8,13 +8,15 @@ const LoginPage = async () => {
   if (session) redirect("/cms");
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-6 py-16">
-      <Link href="/" className="mb-10 text-xl font-semibold tracking-tight">Produck<span className="text-primary">.</span></Link>
-      <p className="text-xs uppercase tracking-widest text-muted">Content management</p>
-      <h1 className="mt-3 text-3xl font-medium">Selamat datang kembali.</h1>
-      <p className="mt-3 text-sm leading-6 text-muted">Masuk untuk mengelola konten website Anda.</p>
-      <LoginForm />
-      <Link href="/" className="mt-6 text-center text-sm text-muted hover:underline">Kembali ke website</Link>
+    <main className="flex min-h-svh items-center justify-center p-5">
+      <div className="cms-panel flex w-full max-w-sm flex-col gap-6 py-6">
+        <div className="grid gap-1.5 px-6">
+          <div className="mb-4 flex size-11 items-center justify-center rounded-lg bg-secondary"><LockKeyhole size={21} /></div>
+          <h1 className="text-2xl leading-none font-semibold">Produck CMS</h1>
+          <p className="text-sm text-muted">Masuk untuk mengelola konten situs.</p>
+        </div>
+        <div className="px-6"><LoginForm /></div>
+      </div>
     </main>
   );
 };
