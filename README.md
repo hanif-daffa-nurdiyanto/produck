@@ -1,6 +1,6 @@
 # Produck
 
-Versi **0.13.0** — katalog produk, blog rich text, CMS sesuai referensi baru, dan library media lokal/S3.
+Versi **0.14.0** — katalog produk, blog rich text, CMS sesuai referensi baru, dan library media lokal/S3.
 
 ## Stack
 
@@ -183,7 +183,21 @@ Pencarian mempertahankan kategori aktif dan penerapan kategori mempertahankan ka
 
 Verifikasi versi 0.13.0: TypeScript, ESLint terarah, dan markup search/popup lolos. Katalog produk/artikel dengan dan tanpa query mengembalikan HTTP 200. Struktur memastikan dialog di luar form pencarian, input tidak dibungkus card, indikator filter aktif tersedia, dan kontrol nonaktif saat navigasi sedang diproses. Verifikasi visual/interaksi klik browser belum tersedia pada sesi ini.
 
+## Galeri dan panel pembelian produk
+
+Detail produk menampilkan satu gambar utama dan pilihan thumbnail horizontal di bawahnya. Klik thumbnail mengganti gambar utama; tombol memiliki penanda aktif dan label aksesibilitas. Gambar utama memakai object-contain agar isi foto terlihat penuh. Galeri memakai data serta endpoint media produk yang sama, termasuk placeholder bila belum ada gambar. Identitas galeri/panel mengikuti slug agar pilihan gambar dan jumlah tidak terbawa ke produk lain.
+
+Panel di samping galeri memuat kategori, nama, ringkasan, placeholder harga, kontrol jumlah 1–99, serta tombol Tambah ke keranjang dan Checkout. Panel berpindah ke bawah galeri pada layar kecil. Cart/checkout masih UI saja: tombol dinonaktifkan dengan keterangan segera tersedia; tidak ada harga fiktif, perubahan schema, penyimpanan keranjang, atau pemrosesan pembayaran. Detail/deskripsi lengkap dipindahkan ke panel tersendiri setelah galeri/pembelian dan sebelum review; pagination review tetap tersedia.
+
+Verifikasi versi 0.14.0: TypeScript, ESLint terarah, pemeriksaan markup galeri kosong/satu/beberapa gambar dan tombol pembelian, serta HTTP 200 pada dua detail contoh. Urutan detail sebelum review dan keberadaan panel pembelian terkonfirmasi. Verifikasi visual serta klik thumbnail/kontrol jumlah melalui browser belum dilakukan karena browser automation tidak tersedia.
+
 ## Changelog
+
+### 0.14.0 — 7 Desember 2026
+
+- Mengganti galeri detail produk menjadi satu gambar utama dengan pilihan thumbnail, penanda aktif, dan fallback tanpa gambar.
+- Memindahkan deskripsi lengkap ke bawah galeri/panel pembelian, tepat sebelum review.
+- Menambahkan UI panel pembelian, kontrol jumlah, serta tombol cart/checkout yang belum diaktifkan; tema tetap mengikuti CMS.
 
 ### 0.13.0 — 7 Desember 2026
 

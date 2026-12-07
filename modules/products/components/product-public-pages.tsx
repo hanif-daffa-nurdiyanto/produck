@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Star } from "lucide-react";
 import { Pagination } from "@/shared/ui/pagination";
@@ -8,6 +7,8 @@ import type { ProductList, PublicProduct } from "../types";
 import { parseProductFilters, ProductError } from "../lib/product-validation";
 import { getPublicProduct, listProducts } from "../server/product-service";
 import { ProductCatalog } from "./product-catalog";
+import { ProductGallery } from "./product-gallery";
+import { ProductPurchasePanel } from "./product-purchase-panel";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 const toSearchParams = (value: Awaited<SearchParams>) => {
@@ -37,10 +38,16 @@ const ProductDetailPage = async ({ params, searchParams }: { params: Promise<{ s
   return (
     <article className="space-y-8">
       <Link href="/products" className={cmsButtonClass("ghost")}><ArrowLeft size={16} aria-hidden="true" />Kembali ke katalog</Link>
-      <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-8">
-        <div className="space-y-4">{product.images.map((image, index) => <Image key={image.id} src={`/api/products/${product.slug}/images/${image.id}`} alt={image.alt || product.name} width={1000} height={750} unoptimized loading={index === 0 ? "eager" : "lazy"} className="aspect-4/3 w-full rounded-xl border border-border bg-surface object-cover" />)}{product.images.length === 0 && <div className="public-panel flex aspect-4/3 items-center justify-center text-muted">Gambar segera hadir</div>}</div>
-        <div className="public-panel min-w-0 space-y-5 p-6 sm:p-8"><p className="inline-flex rounded-md bg-secondary px-2.5 py-1 text-xs font-medium text-primary">{product.category}</p><h1 className="text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">{product.name}</h1><p className="leading-7 text-muted">{product.summary}</p><div className="border-t border-border pt-5 text-sm leading-7 whitespace-pre-wrap [overflow-wrap:anywhere]">{product.description}</div></div>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-8">
+        <ProductGallery key={`gallery-${product.slug}`} slug={product.slug} name={product.name} images={product.images} />
+        <ProductPurchasePanel key={`purchase-${product.slug}`} name={product.name} category={product.category} summary={product.summary} />
       </div>
+      <section aria-labelledby={`details-${slug}`} className="public-panel p-6 sm:p-8">
+        <h2 id={`details-${slug}`} className="text-xl font-semibold">Detail produk</h2>
+        {product.description
+          ? <div className="mt-5 text-sm leading-8 whitespace-pre-wrap [overflow-wrap:anywhere]">{product.description}</div>
+          : <p className="mt-4 text-sm text-muted">Detail produk belum tersedia.</p>}
+      </section>
       <section aria-labelledby={`reviews-${slug}`} className="public-panel p-6 sm:p-8">
         <h2 id={`reviews-${slug}`} className="text-xl font-semibold">Review ({product.reviewTotal})</h2>
         {product.averageRating !== null && <p className="mt-3 flex items-center gap-2 text-sm text-muted"><Star size={16} className="fill-primary text-primary" aria-hidden="true" />Rating rata-rata {product.averageRating.toFixed(1)} dari 5</p>}
