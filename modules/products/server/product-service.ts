@@ -2,8 +2,9 @@ import "server-only";
 import { io } from "next/cache";
 
 import { getDatabase } from "@/shared/lib/prisma";
-import { getAdminSession } from "@/modules/auth";
+import { getCmsSession } from "@/modules/auth";
 import { replaceMediaUsages } from "@/modules/media/server";
+import { toRichDocument } from "@/shared/rich-text/document";
 import { Prisma } from "@/generated/prisma/client";
 import type { Product, ProductFilters, ProductInput, ProductList, PublicProduct, PublicProductDetail } from "../types";
 import { ProductError, SLUG_PATTERN } from "../lib/product-validation";
@@ -12,7 +13,7 @@ const imageInclude = { images: { orderBy: { position: "asc" as const }, include:
 type ProductRecord = Prisma.ProductGetPayload<{ include: typeof imageInclude }>;
 
 const toProduct = (item: ProductRecord): Product => ({
-  id: item.id, name: item.name, slug: item.slug, summary: item.summary, description: item.description,
+  id: item.id, name: item.name, slug: item.slug, summary: item.summary, description: toRichDocument(item.description),
   category: item.category, status: item.status, version: item.version, updatedAt: item.updatedAt.toISOString(),
   images: item.images.filter(({ media }) => media.status === "READY").map(({ media }) => ({ id: media.id, alt: media.alt, name: media.name })),
 });
@@ -22,7 +23,7 @@ const toPublicProduct = (item: ProductRecord): PublicProduct => {
 };
 
 const assertProductAdmin = async () => {
-  if (!await getAdminSession()) throw new ProductError("Session berakhir. Silakan login kembali.", 401);
+  if (!await getCmsSession()) throw new ProductError("Session berakhir. Silakan login kembali.", 401);
 };
 
 const listProducts = async (filters: ProductFilters, admin = false): Promise<ProductList<Product> | ProductList<PublicProduct>> => {
@@ -89,7 +90,7 @@ const getPublicProduct = async (slug: string, reviewPage = 1): Promise<PublicPro
     const summary = await transaction.review.aggregate({ where: { productId: item.id }, _avg: { rating: true }, _count: true });
     const reviews = await transaction.review.findMany({ where: { productId: item.id }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 10, skip: (reviewPage - 1) * 10 });
     return {
-      ...toPublicProduct(item), description: item.description, reviewPage,
+      ...toPublicProduct(item), description: toRichDocument(item.description), reviewPage,
       reviews: reviews.map(({ id, reviewerName, rating, content, createdAt }) => ({ id, reviewerName, rating, content, createdAt: createdAt.toISOString() })),
       reviewTotal: summary._count, averageRating: summary._avg.rating,
     };

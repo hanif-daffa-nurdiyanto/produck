@@ -3,7 +3,7 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
-import { getAdminSession } from "@/modules/auth";
+import { getCmsSession } from "@/modules/auth";
 import { getPublishedProductMedia, MediaError } from "@/modules/media/server";
 import { ProductError, parseProductFilters, parseProductInput, productId, SLUG_PATTERN } from "../lib/product-validation";
 import { deleteProduct, getAdminProduct, listProducts, saveProduct } from "./product-service";
@@ -12,7 +12,7 @@ const productJson = (value: unknown, status = 200) => Response.json(value, { sta
 
 const withProductRequest = async (request: Request, admin: boolean, action: () => Promise<Response>) => {
   try {
-    if (admin && !await getAdminSession()) throw new ProductError("Session berakhir. Silakan login kembali.", 401);
+    if (admin && !await getCmsSession()) throw new ProductError("Session berakhir. Silakan login kembali.", 401);
     if (request.method !== "GET") {
       const origin = request.headers.get("origin");
       if (request.headers.get("x-cms-request") !== "1" || (origin && origin !== new URL(process.env.BETTER_AUTH_URL!).origin)) {
@@ -42,7 +42,7 @@ const readProductJson = async (request: Request): Promise<unknown> => {
       const { value, done } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > 128 * 1024) { await reader.cancel(); throw new ProductError("Data produk terlalu besar.", 413); }
+      if (size > 512 * 1024) { await reader.cancel(); throw new ProductError("Data produk terlalu besar.", 413); }
       chunks.push(value);
     }
   } finally { reader.releaseLock(); }

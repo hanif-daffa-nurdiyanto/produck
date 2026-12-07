@@ -1,6 +1,8 @@
+import type { RichDocument } from "@/shared/rich-text/types";
+
 type ProductStatus = "DRAFT" | "PUBLISHED";
 type ProductInput = {
-  name: string; slug: string; summary: string; description: string;
+  name: string; slug: string; summary: string; description: RichDocument;
   category: string; status: ProductStatus; mediaIds: string[]; version?: number;
 };
 type ProductImage = { id: string; alt: string; name: string };
@@ -12,7 +14,7 @@ type ProductList<T> = { items: T[]; total: number; page: number; pageSize: numbe
 type PublicProduct = Pick<Product, "name" | "slug" | "summary" | "category" | "images">;
 type ProductReview = { id: string; reviewerName: string; rating: number; content: string; createdAt: string };
 type PublicProductDetail = PublicProduct & {
-  description: string; reviews: ProductReview[]; reviewTotal: number;
+  description: RichDocument; reviews: ProductReview[]; reviewTotal: number;
   averageRating: number | null; reviewPage: number;
 };
 

@@ -1,3 +1,5 @@
 import { HomePage } from "@/modules/site-pages";
 
-export { HomePage as default };
+const Page = () => <HomePage />;
+
+export { Page as default };

@@ -17,8 +17,16 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+  role          UserRole  @default(EDITOR)
+  isActive      Boolean   @default(true)
+  articles      Blog[]
 
   @@map("user")
+}
+
+enum UserRole {
+  ADMIN
+  EDITOR
 }
 
 model Session {
@@ -124,7 +132,7 @@ model Product {
   slug        String        @unique @db.VarChar(160)
   name        String        @db.VarChar(160)
   summary     String        @db.VarChar(500)
-  description String
+  description Json
   category    String        @db.VarChar(100)
   status      ContentStatus @default(DRAFT)
   version     Int           @default(1)
@@ -175,11 +183,14 @@ model Blog {
   cover       Media?        @relation(fields: [coverId], references: [id], onDelete: Restrict)
   publishedAt DateTime?
   version     Int           @default(1)
+  authorId    String?
+  author      User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
   @@index([status, publishedAt, id])
   @@index([coverId])
+  @@index([authorId])
   @@map("blog")
 }
 
@@ -207,4 +218,25 @@ model ContactMessage {
   @@index([createdAt, id])
   @@index([readAt, createdAt])
   @@map("contact_message")
+}
+
+model AboutPage {
+  id        String   @id @default("about")
+  content   Json
+  status    ContentStatus @default(DRAFT)
+  version   Int      @default(1)
+  updatedAt DateTime @updatedAt
+
+  @@map("about_page")
+}
+
+model SiteSettings {
+  id        String   @id @default("site")
+  name      String   @default("Produck") @db.VarChar(100)
+  language  String   @default("id") @db.VarChar(5)
+  theme     String   @default("brown") @db.VarChar(20)
+  version   Int      @default(1)
+  updatedAt DateTime @updatedAt
+
+  @@map("site_settings")
 }

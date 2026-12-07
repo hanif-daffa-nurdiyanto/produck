@@ -3,17 +3,19 @@ import { cache } from "react";
 import { io } from "next/cache";
 
 import { Prisma } from "@/generated/prisma/client";
-import { getAdminSession } from "@/modules/auth";
+import { getCmsSession } from "@/modules/auth";
 import { replaceMediaUsages } from "@/modules/media/server";
 import { getDatabase } from "@/shared/lib/prisma";
 import { parseRichText } from "@/shared/rich-text/validation";
 import type { Blog, BlogSummary, BlogFilters, BlogInput, BlogList, PublicBlog } from "../types";
 import { BlogError, SLUG_PATTERN } from "../lib/blog-validation";
 
-type BlogRecord = Prisma.BlogGetPayload<{ include: { cover: true } }>;
-const listSelect = { id: true, title: true, slug: true, summary: true, seoTitle: true, seoDescription: true, status: true, coverId: true, publishedAt: true, version: true, updatedAt: true, cover: true } as const;
+type BlogRecord = Prisma.BlogGetPayload<{ include: { cover: true; author: { select: { name: true } } } }>;
+const authorSelect = { select: { name: true } } as const;
+const listSelect = { id: true, title: true, slug: true, summary: true, seoTitle: true, seoDescription: true, status: true, coverId: true, publishedAt: true, version: true, updatedAt: true, cover: true, author: authorSelect } as const;
 type BlogSummaryRecord = Prisma.BlogGetPayload<{ select: typeof listSelect }>;
 const toPublicBlog = (item: BlogSummaryRecord): PublicBlog => ({
+  author: item.author ? { name: item.author.name } : null,
   title: item.title, slug: item.slug, summary: item.summary, publishedAt: item.publishedAt?.toISOString() || null,
   cover: item.cover?.status === "READY" ? { id: item.cover.id, alt: item.cover.alt, name: item.cover.name } : null,
 });
@@ -23,7 +25,7 @@ const toBlogSummary = (item: BlogSummaryRecord): BlogSummary => ({
   status: item.status, version: item.version, updatedAt: item.updatedAt.toISOString(),
 });
 const toBlog = (item: BlogRecord): Blog => ({ ...toBlogSummary(item), content: parseRichText(item.content) });
-const assertBlogAdmin = async () => { if (!await getAdminSession()) throw new BlogError("Session berakhir. Silakan login kembali.", 401); };
+const assertBlogAdmin = async () => { const session = await getCmsSession(); if (!session) throw new BlogError("Session berakhir. Silakan login kembali.", 401); return session; };
 
 const listBlogs = async (filters: BlogFilters, admin = false): Promise<BlogList<BlogSummary> | BlogList<PublicBlog>> => {
   if (admin) await assertBlogAdmin();
@@ -42,12 +44,12 @@ const listBlogs = async (filters: BlogFilters, admin = false): Promise<BlogList<
 };
 const getAdminBlog = async (id: string) => {
   await assertBlogAdmin();
-  const item = await getDatabase().blog.findUnique({ where: { id }, include: { cover: true } });
+  const item = await getDatabase().blog.findUnique({ where: { id }, include: { cover: true, author: authorSelect } });
   if (!item) throw new BlogError("Artikel tidak ditemukan.", 404);
   return toBlog(item);
 };
 const saveBlog = async (input: BlogInput, id?: string) => {
-  await assertBlogAdmin();
+  const session = await assertBlogAdmin();
   return getDatabase().$transaction(async (transaction) => {
     const { version, coverId, content, ...data } = input;
     let current: { id: string; publishedAt: Date | null };
@@ -56,12 +58,12 @@ const saveBlog = async (input: BlogInput, id?: string) => {
       if (result.count === 0) throw new BlogError("Artikel sudah berubah atau dihapus. Muat ulang editor.", 409);
       current = await transaction.blog.findUniqueOrThrow({ where: { id } });
     } else {
-      current = await transaction.blog.create({ data: { ...data, content } });
+      current = await transaction.blog.create({ data: { ...data, content, authorId: session.user.id } });
     }
     await replaceMediaUsages(transaction, "blog", current.id, coverId ? [coverId] : []);
     // Keep the first publication date through subsequent edits and draft/publish cycles.
     const publishedAt = data.status === "PUBLISHED" ? current.publishedAt || new Date() : current.publishedAt;
-    return toBlog(await transaction.blog.update({ where: { id: current.id }, data: { coverId, publishedAt }, include: { cover: true } }));
+    return toBlog(await transaction.blog.update({ where: { id: current.id }, data: { coverId, publishedAt }, include: { cover: true, author: authorSelect } }));
   });
 };
 const deleteBlog = async (id: string, version: number) => {
@@ -77,7 +79,7 @@ const deleteBlog = async (id: string, version: number) => {
 const getPublicBlog = cache(async (slug: string) => {
   if (slug.length > 160 || !SLUG_PATTERN.test(slug)) return null;
   await io();
-  const item = await getDatabase().blog.findFirst({ where: { slug, status: "PUBLISHED" }, include: { cover: true } });
+  const item = await getDatabase().blog.findFirst({ where: { slug, status: "PUBLISHED" }, include: { cover: true, author: authorSelect } });
   if (!item) return null;
   return { ...toPublicBlog(item), seoTitle: item.seoTitle, seoDescription: item.seoDescription, content: parseRichText(item.content) };
 });

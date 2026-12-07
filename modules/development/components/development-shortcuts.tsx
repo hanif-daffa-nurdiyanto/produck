@@ -1,6 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { SiteText } from "@/shared/site/site-text";
+import { SiteButton, SiteNav } from "@/shared/site/localized-elements";
+import { SiteLink as Link } from "@/shared/site/localized-link";
 import { useId, useRef, useState } from "react";
 
 const availableFeatures = [
@@ -14,9 +16,10 @@ const availableFeatures = [
   { label: "Blog", href: "/blog" },
   { label: "CMS Blog", href: "/cms/blog" },
   { label: "CMS Kontak", href: "/cms/contact" },
+  { label: "CMS Tentang", href: "/cms/about" },
 ];
 
-const pendingFeatures = ["Editor CMS Landing Page", "Editor CMS About"];
+const pendingFeatures = ["Editor CMS Landing Page"];
 
 const DevelopmentShortcuts = () => {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -31,23 +34,23 @@ const DevelopmentShortcuts = () => {
   return (
     <>
       <details className="fixed right-4 bottom-4 z-40 max-w-[calc(100vw-2rem)] border border-border bg-surface text-foreground shadow-lg">
-        <summary className="px-4 py-3 text-sm font-medium">Development · pintasan fitur</summary>
-        <nav aria-label="Pintasan development" className="flex max-h-64 max-w-sm flex-wrap gap-2 overflow-auto border-t border-border p-4">
+        <summary className="px-4 py-3 text-sm font-medium"><SiteText text={"Development · pintasan fitur"} /></summary>
+        <SiteNav aria-label="Pintasan development" className="flex max-h-64 max-w-sm flex-wrap gap-2 overflow-auto border-t border-border p-4">
           {availableFeatures.map(({ label, href }) => (
-            <Link key={href} href={href} className="border border-border px-3 py-2 text-sm hover:bg-background">{label}</Link>
+            <Link key={href} href={href} className="border border-border px-3 py-2 text-sm hover:bg-background"><SiteText text={label} /></Link>
           ))}
           {pendingFeatures.map((label) => (
-            <button key={label} type="button" onClick={() => showNotice(label)}
-              className="border border-dashed border-border px-3 py-2 text-sm text-muted">{label}</button>
+            <SiteButton key={label} type="button" onClick={() => showNotice(label)}
+              className="border border-dashed border-border px-3 py-2 text-sm text-muted"><SiteText text={label} /></SiteButton>
           ))}
-        </nav>
+        </SiteNav>
       </details>
       <dialog ref={dialog} aria-labelledby={titleId}
         className="fixed inset-0 m-auto w-[calc(100%_-_2rem)] max-w-md border border-border bg-surface p-8 text-foreground backdrop:bg-black/40">
-        <h2 id={titleId} className="text-xl font-medium">{feature} belum tersedia</h2>
-        <p className="mt-3 leading-7 text-muted">Fitur ini masih dalam pengembangan.</p>
+        <h2 id={titleId} className="text-xl font-medium">{feature}<SiteText text={" belum tersedia"} /></h2>
+        <p className="mt-3 leading-7 text-muted"><SiteText text={"Fitur ini masih dalam pengembangan."} /></p>
         <form method="dialog" className="mt-6">
-          <button className="bg-primary px-5 py-3 text-primary-foreground">Tutup</button>
+          <SiteButton className="bg-primary px-5 py-3 text-primary-foreground"><SiteText text={"Tutup"} /></SiteButton>
         </form>
       </dialog>
     </>

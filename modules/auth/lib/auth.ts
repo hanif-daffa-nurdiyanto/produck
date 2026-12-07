@@ -16,6 +16,13 @@ const createAuth = () => {
     emailAndPassword: { enabled: true, disableSignUp: true },
     session: { expiresIn: 8 * 60 * 60, updateAge: 60 * 60 },
     rateLimit: { enabled: true, storage: "database" },
+    databaseHooks: {
+      session: { create: { before: async (session) => {
+        const user = await getDatabase().user.findUnique({ where: { id: session.userId }, select: { isActive: true } });
+        if (!user?.isActive) return false;
+        return { data: session };
+      } } },
+    },
   });
 };
 

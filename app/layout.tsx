@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
+import { getSiteSettings } from "@/modules/settings/server/site-settings";
+import { SiteSettingsProvider } from "@/shared/site/site-settings-provider";
 import { QueryProvider } from "@/shared/providers/query-provider";
 import "./globals.css";
 
@@ -14,20 +16,23 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const metadata: Metadata = {
-  title: { default: "Produck", template: "%s | Produck" },
-  description: "Katalog produk dan cerita dalam satu tempat.",
+const generateMetadata = async (): Promise<Metadata> => {
+  const settings = await getSiteSettings();
+  return { title: { default: settings.name, template: `%s | ${settings.name}` }, description: settings.language === "en" ? "Products and stories in one place." : "Katalog produk dan cerita dalam satu tempat." };
 };
 
-const RootLayout = ({ children }: { children: ReactNode }) => (
+const RootLayout = async ({ children }: { children: ReactNode }) => {
+  const settings = await getSiteSettings();
+  return (
   <html
-    lang="id"
+    lang={settings.language}
     className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
   >
     <body className="min-h-full flex flex-col">
-      <QueryProvider>{children}</QueryProvider>
+      <SiteSettingsProvider settings={settings}><QueryProvider>{children}</QueryProvider></SiteSettingsProvider>
     </body>
   </html>
-);
+  );
+};
 
-export { metadata, RootLayout as default };
+export { generateMetadata, RootLayout as default };

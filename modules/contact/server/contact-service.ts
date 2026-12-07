@@ -2,14 +2,14 @@ import "server-only";
 
 import { createHash, randomUUID } from "node:crypto";
 import { io } from "next/cache";
-import { getAdminSession } from "@/modules/auth";
+import { getCmsSession } from "@/modules/auth";
 import { getDatabase } from "@/shared/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { ContactError, EMPTY_CONTACT } from "../lib/contact-validation";
 import type { ContactInbox, ContactMessageInput, ContactSettings } from "../types";
 
 const assertContactAdmin = async () => {
-  if (!await getAdminSession()) throw new ContactError("Session berakhir. Silakan login kembali.", 401);
+  if (!await getCmsSession()) throw new ContactError("Session berakhir. Silakan login kembali.", 401);
 };
 const getContactSettings = async (): Promise<ContactSettings> => {
   await io();

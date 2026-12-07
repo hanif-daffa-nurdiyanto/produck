@@ -1,5 +1,7 @@
 "use client";
 
+import { SiteText } from "@/shared/site/site-text";
+import { SiteButton, SiteSection, SiteDiv } from "@/shared/site/localized-elements";
 import Image from "next/image";
 import { Images } from "lucide-react";
 import { useId, useState } from "react";
@@ -11,27 +13,27 @@ const ProductGallery = ({ slug, name, images }: { slug: string; name: string; im
   const selected = images.find((image) => image.id === selectedId) || images[0];
   const index = selected ? images.findIndex((image) => image.id === selected.id) : 0;
 
-  if (!selected) return <div className="public-panel flex aspect-square flex-col items-center justify-center gap-3 text-muted"><Images size={32} aria-hidden="true" /><p className="text-sm">Gambar segera hadir</p></div>;
+  if (!selected) return <div className="public-panel flex aspect-square flex-col items-center justify-center gap-3 text-muted"><Images size={32} aria-hidden="true" /><p className="text-sm"><SiteText text={"Gambar segera hadir"} /></p></div>;
 
   return (
-    <section aria-label={`Galeri ${name}`} className="min-w-0 space-y-3">
+    <SiteSection aria-label={`Galeri ${name}`} className="min-w-0 space-y-3">
       <div className="public-panel relative overflow-hidden">
         <Image id={`${id}-main`} key={selected.id} src={`/api/products/${slug}/images/${selected.id}`}
           alt={selected.alt || name} width={1000} height={1000} unoptimized loading="eager"
           className="aspect-square w-full object-contain" />
-        <span aria-hidden="true" className="absolute right-3 bottom-3 rounded-md bg-surface/90 px-2.5 py-1 text-xs font-medium">{index + 1} / {images.length}</span>
+        {images.length > 1 && <span aria-hidden="true" className="absolute right-3 bottom-3 rounded-md bg-surface/90 px-2.5 py-1 text-xs font-medium">{index + 1} / {images.length}</span>}
       </div>
-      <p role="status" className="sr-only">Gambar {index + 1} dari {images.length}</p>
-      <div role="group" aria-label="Pilih gambar produk" className="flex gap-3 overflow-x-auto p-1">
+      <p role="status" className="sr-only"><SiteText text={"Gambar "} />{index + 1}<SiteText text={" dari "} />{images.length}</p>
+      {images.length > 1 && <SiteDiv role="group" aria-label="Pilih gambar produk" className="flex gap-3 overflow-x-auto p-1">
         {images.map((image, position) => (
-          <button key={image.id} type="button" aria-label={`Lihat gambar ${position + 1}`} aria-pressed={selected.id === image.id}
+          <SiteButton key={image.id} type="button" aria-label={`Lihat gambar ${position + 1}`} aria-pressed={selected.id === image.id}
             aria-controls={`${id}-main`} onClick={() => setSelectedId(image.id)}
             className={`size-18 shrink-0 overflow-hidden rounded-lg border-2 bg-surface transition-colors sm:size-20 ${selected.id === image.id ? "border-primary ring-2 ring-primary/20" : "border-border hover:border-primary/50"}`}>
             <Image src={`/api/products/${slug}/images/${image.id}`} alt="" width={100} height={100} unoptimized className="size-full object-cover" />
-          </button>
+          </SiteButton>
         ))}
-      </div>
-    </section>
+      </SiteDiv>}
+    </SiteSection>
   );
 };
 

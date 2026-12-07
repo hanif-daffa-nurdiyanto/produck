@@ -3,7 +3,7 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
-import { getAdminSession } from "@/modules/auth";
+import { getCmsSession } from "@/modules/auth";
 import { getPublishedBlogMedia, MediaError } from "@/modules/media/server";
 import { BlogError, parseBlogFilters, parseBlogInput, blogId, SLUG_PATTERN } from "../lib/blog-validation";
 import { deleteBlog, getAdminBlog, listBlogs, saveBlog } from "./blog-service";
@@ -12,7 +12,7 @@ const blogJson = (value: unknown, status = 200) => Response.json(value, { status
 
 const withBlogRequest = async (request: Request, admin: boolean, action: () => Promise<Response>) => {
   try {
-    if (admin && !await getAdminSession()) throw new BlogError("Session berakhir. Silakan login kembali.", 401);
+    if (admin && !await getCmsSession()) throw new BlogError("Session berakhir. Silakan login kembali.", 401);
     if (request.method !== "GET") {
       const origin = request.headers.get("origin");
       if (request.headers.get("x-cms-request") !== "1" || (origin && origin !== new URL(process.env.BETTER_AUTH_URL!).origin)) {

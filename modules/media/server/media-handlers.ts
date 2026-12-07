@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getAdminSession } from "@/modules/auth";
+import { getCmsSession } from "@/modules/auth";
 import { unstable_rethrow } from "next/navigation";
 import { MediaError } from "./media-error";
 import { deleteMedia, getMediaContent, listMedia, updateMediaAlt, uploadMedia } from "./media-service";
@@ -12,7 +12,7 @@ const jsonResponse = (data: unknown, status = 200) => Response.json(data, {
 
 const withMediaRequest = async (request: Request, action: () => Promise<Response>) => {
   try {
-    if (!await getAdminSession()) return jsonResponse({ error: "Session berakhir. Silakan login kembali." }, 401);
+    if (!await getCmsSession()) return jsonResponse({ error: "Session berakhir. Silakan login kembali." }, 401);
     if (request.method !== "GET") {
       const origin = request.headers.get("origin");
       const allowedOrigin = new URL(process.env.BETTER_AUTH_URL!).origin;

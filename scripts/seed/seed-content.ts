@@ -7,6 +7,7 @@ import { Prisma, PrismaClient } from "../../generated/prisma/client";
 import { loadDataset } from "./lib/dataset";
 import { seedMedia } from "./lib/seed-media";
 import { seedContact } from "./lib/seed-contact";
+import { seedAbout } from "./lib/seed-about";
 
 const seedContent = async () => {
   const args = process.argv.slice(2);
@@ -17,6 +18,7 @@ const seedContent = async () => {
   const dataset = await loadDataset(directory ? resolve(directory) : fileURLToPath(new URL("../../seed-data/interior/", import.meta.url)));
   console.info(`Dataset valid: ${dataset.products.length} produk, ${dataset.articles.length} artikel, ${dataset.media.length} foto, ${dataset.reviews.length} review demo.`);
   if (dataset.contact) console.info(`Kontak valid: 1 pengaturan dan ${dataset.contact.messages.length} pesan demo.`);
+  if (dataset.about) console.info("Konten tentang valid.");
   if (args.includes("--check")) return;
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new SeedError("Lengkapi DATABASE_URL.");
@@ -56,10 +58,11 @@ const seedContent = async () => {
         if (mediaIds.length > 0) await transaction.mediaUsage.createMany({ data: mediaIds.map((mediaId) => ({ mediaId, ownerType: "product", ownerId: entry.id })) });
         productCreated++;
       }
+      const author = await transaction.user.findFirst({ where: { role: "ADMIN", isActive: true }, select: { id: true }, orderBy: { createdAt: "asc" } });
       for (const entry of dataset.articles) {
         const exists = await transaction.blog.findUnique({ where: { id: entry.id }, select: { id: true } });
         if (exists) continue;
-        await transaction.blog.create({ data: { ...entry, publishedAt: entry.status === "PUBLISHED" ? new Date() : null } });
+        await transaction.blog.create({ data: { ...entry, authorId: author?.id || null, publishedAt: entry.status === "PUBLISHED" ? new Date() : null } });
         if (entry.coverId) await transaction.mediaUsage.create({ data: { mediaId: entry.coverId, ownerType: "blog", ownerId: entry.id } });
         articleCreated++;
       }
@@ -70,10 +73,12 @@ const seedContent = async () => {
         reviewCreated++;
       }
       const contact = dataset.contact ? await seedContact(transaction, dataset.contact) : { settingsCreated: 0, messagesCreated: 0 };
-      return { productCreated, articleCreated, reviewCreated, ...contact };
+      const aboutCreated = dataset.about ? await seedAbout(transaction, dataset.about) : 0;
+      return { productCreated, articleCreated, reviewCreated, ...contact, aboutCreated };
     }, { timeout: 15_000 });
     console.info(`Seed selesai. Dibuat: ${result.productCreated} produk, ${result.articleCreated} artikel, ${result.reviewCreated} review, ${mediaCreated} foto. Entri yang sudah ada dipertahankan.`);
     if (dataset.contact) console.info(`Kontak: ${result.settingsCreated} pengaturan dan ${result.messagesCreated} pesan demo dibuat.`);
+    if (dataset.about) console.info(`Tentang: ${result.aboutCreated} halaman dibuat.`);
   } finally { await database.$disconnect(); }
 };
 

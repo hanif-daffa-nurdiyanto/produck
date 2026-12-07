@@ -1,6 +1,6 @@
 # Produck
 
-Versi **0.14.0** — katalog produk, blog rich text, CMS sesuai referensi baru, dan library media lokal/S3.
+Versi **0.16.0** — katalog produk, blog rich text, CMS sesuai referensi baru, dan library media lokal/S3.
 
 ## Stack
 
@@ -19,7 +19,7 @@ Gunakan Bun sesuai `packageManager` pada `package.json`.
 7. Jalankan `bun run seed:admin` untuk menyinkronkan akun admin dari `.env`.
 8. Jalankan `bun dev`, lalu buka `/` atau `/cms/login`.
 
-`db:deploy` dan `seed:admin` mengubah database. Generate client saja tidak menerapkan perubahan ke database. Untuk memperbarui instalasi versi sebelumnya, jalankan `bun install`, `bun run db:generate`, lalu `bun run db:deploy`. Enam migrasi, termasuk field SEO blog dan tabel kontak/inbox, sudah diterapkan pada database lokal sampai versi 0.12.0; instalasi lain tetap perlu menjalankan migrasinya sendiri.
+`db:deploy` dan `seed:admin` mengubah database. Generate client saja tidak menerapkan perubahan ke database. Untuk memperbarui instalasi versi sebelumnya, jalankan `bun install`, `bun run db:generate`, lalu `bun run db:deploy`. Sembilan migrasi, termasuk rich text produk, Tentang, role pengguna, author artikel, dan pengaturan situs, sudah diterapkan pada database lokal sampai versi 0.16.0; instalasi lain tetap perlu menjalankan migrasinya sendiri.
 
 Untuk database baru yang sudah tersedia dan environment lengkap, langkah generate, migrasi, dan sinkronisasi admin dapat dijalankan sekaligus melalui `bun run db:setup`. Login memerlukan tabel autentikasi termasuk `rate-limit`; generate Prisma Client saja tidak membuat tabel database. Pada perbaikan versi 0.4.1, tiga migrasi lokal sudah diterapkan, admin disinkronkan, dan login/session/logout diverifikasi melalui endpoint server aktif. Instalasi lain tetap harus menjalankan setup masing-masing.
 
@@ -35,6 +35,7 @@ Untuk database baru yang sudah tersedia dan environment lengkap, langkah generat
 | `bun run db:setup` | Generate client, terapkan migrasi, lalu sinkronkan admin dari environment. |
 | `bun run seed:admin` | Upsert admin dari environment. |
 | `bun run seed:content` | Tambahkan dataset contoh: 5 produk, 5 artikel, 5 review demo, dan 5 foto Pexels ke driver storage aktif. |
+| `bun run seed:about` | Isi satu halaman Tentang rich text Published; dapat menerima direktori dataset dan `--check`, tanpa menimpa konten CMS. |
 | `bun run seed:contact` | Isi pengaturan kontak contoh dan 5 pesan demo, tanpa Pexels/S3; boleh menambahkan direktori dataset dan `--check`. |
 | `bun run seed:content --check` | Validasi JSON dan referensi tanpa menulis database atau mengakses Pexels/S3. |
 | `bun run lint` | Pemeriksaan ESLint. |
@@ -42,13 +43,13 @@ Untuk database baru yang sudah tersedia dan environment lengkap, langkah generat
 
 ## Struktur
 
-Route tipis berada di `app/(public)` dan `app/(cms)`. Logika serta komposisi halaman berada di `modules/auth`, `modules/cms`, `modules/site-pages`, `modules/media`, `modules/products`, `modules/blog`, `modules/contact`, dan `modules/development`. UI, provider, rich text, hook perubahan belum tersimpan, dan integrasi bersama berada di `shared/`. Prisma Client di `generated/prisma` diabaikan Git dan harus dihasilkan ulang setelah instalasi. Singleton database mengganti instance ketika constructor hasil generate berubah saat HMR, agar model baru tersedia tanpa mempertahankan client lama.
+Route tipis berada di `app/(public)` dan `app/(cms)`. Logika serta komposisi halaman berada di `modules/auth`, `modules/cms`, `modules/site-pages`, `modules/media`, `modules/products`, `modules/blog`, `modules/contact`, `modules/about`, `modules/users`, `modules/settings`, dan `modules/development`. UI, provider, rich text, hook perubahan belum tersimpan, dan integrasi bersama berada di `shared/`. Prisma Client di `generated/prisma` diabaikan Git dan harus dihasilkan ulang setelah instalasi. Singleton database mengganti instance ketika constructor hasil generate berubah saat HMR, agar model baru tersedia tanpa mempertahankan client lama.
 
 ## Autentikasi
 
-Better Auth menangani login email/password, cookie session, logout, dan rate limit berbasis database. Pendaftaran publik dinonaktifkan. Akses CMS memeriksa session di server serta mencocokkan email dengan `ADMIN_EMAIL`; pengecekan dilakukan di halaman terlindungi, tidak hanya di layout. Operasi data CMS berikutnya wajib melakukan pemeriksaan yang sama.
+Better Auth menangani login email/password, cookie session, logout, dan rate limit berbasis database. Pendaftaran publik dinonaktifkan. Akses CMS memeriksa session, role, dan status aktif pengguna di server pada setiap operasi data, bukan hanya layout. Admin dapat mengelola pengguna/pengaturan dan konten; Editor hanya mengelola konten, media, serta inbox. Pendaftaran publik tetap dinonaktifkan.
 
-Credential `.env` disinkronkan ke database oleh `seed:admin`, bukan dibaca browser. Password disimpan sebagai hash Better Auth. Setelah mengganti `ADMIN_PASSWORD`, jalankan kembali script; session admin akan dihapus jika password berubah. Menjalankan ulang dengan password yang sama mempertahankan session. Pergantian `ADMIN_EMAIL` membuat atau menyinkronkan admin baru; akun lama tidak dihapus otomatis dan tidak lagi lolos pemeriksaan akses CMS.
+Credential `.env` disinkronkan ke database oleh `seed:admin`, bukan dibaca browser. Password disimpan sebagai hash Better Auth. Setelah mengganti `ADMIN_PASSWORD`, jalankan kembali script; session admin akan dihapus jika password berubah. Menjalankan ulang dengan password yang sama mempertahankan session. Seeder memastikan akun `ADMIN_EMAIL` berperan Admin dan aktif. Akun lama lain tetap tersedia; saat transisi ke role, akun lama non-admin dinonaktifkan sampai diaktifkan Admin. Selanjutnya akses mengikuti role/status yang dikelola di CMS, bukan allowlist email tunggal. Admin utama serta akun sendiri dilindungi dari perubahan akses melalui menu pengguna. Mengganti email bootstrap tidak otomatis menghapus atau menurunkan role Admin lain yang sudah ada.
 
 Session memiliki masa berlaku delapan jam dan diperbarui setelah satu jam sesuai aktivitas. Login menggunakan cookie tanpa remember-me. Cache TanStack Query dibersihkan setelah login/logout berhasil.
 
@@ -83,12 +84,12 @@ Untuk integrasi collection berikutnya, gunakan `replaceMediaUsages(transaction, 
 
 - `/cms/products`: daftar produk, pencarian, filter status, pagination, tambah, edit, publikasi/draft, dan hapus dengan konfirmasi.
 - `/cms/products/new` serta `/cms/products/[id]`: editor bertab Konten/Galeri, sidebar kategori sticky di desktop, dan aksi Save as Draft/Publish di header.
-- Field awal: nama, slug unik, ringkasan, deskripsi teks biasa, kategori, status `DRAFT`/`PUBLISHED`, dan maksimal 12 gambar berurutan. Gambar pertama menjadi cover. Nama, slug, dan kategori wajib diisi. Harga, atribut tambahan, checkout, serta rich text produk belum termasuk cakupan.
+- Field awal: nama, slug unik, ringkasan, deskripsi JSON rich text, kategori, status `DRAFT`/`PUBLISHED`, dan maksimal 12 gambar berurutan. Gambar pertama menjadi cover. Nama, slug, dan kategori wajib diisi. Rich text produk memakai editor dan validasi yang sama dengan artikel. Harga, atribut tambahan, serta transaksi checkout belum diimplementasikan.
 - `/products`: katalog hasil render server dengan TanStack Query, pencarian nama/ringkasan, kategori, dan pagination. Parameter `search`, `category`, dan `page` disimpan di URL; submit filter mengembalikan halaman ke 1. Navigasi berikutnya mempertahankan layout dan cache.
 - `/products/[slug]`: galeri, deskripsi, review, rating rata-rata, serta pagination review melalui `reviewPage`. Produk draft maupun slug yang tidak ditemukan menampilkan halaman tidak ditemukan. Kategori dan API katalog hanya mengambil produk published.
 - Review dibaca dari tabel `Review`, sepuluh per halaman, dengan rating 1–5 yang dibatasi CHECK constraint di migrasi SQL. Belum ada API/form kirim review atau editor review; dataset contoh menyediakan satu review berlabel demo per produk melalui `seed:content`.
 
-Penyimpanan produk dan penggantian MediaUsage/ProductImage berada dalam satu transaksi. Hapus produk melepas pemakaian gambar dan menghapus review terkait, tetapi tidak menghapus file S3. Nomor versi mencegah editor atau aksi publikasi yang memakai data lama menimpa perubahan lain; konflik ditolak dengan status 409. Slug duplikat dan validasi input ditampilkan di field terkait. Body mutation dibatasi 128 KB.
+Penyimpanan produk dan penggantian MediaUsage/ProductImage berada dalam satu transaksi. Hapus produk melepas pemakaian gambar dan menghapus review terkait, tetapi tidak menghapus file S3. Nomor versi mencegah editor atau aksi publikasi yang memakai data lama menimpa perubahan lain; konflik ditolak dengan status 409. Slug duplikat dan validasi input ditampilkan di field terkait. Body mutation produk dibatasi 512 KB untuk dokumen rich text.
 
 Editor menandai perubahan yang belum disimpan dan meminta konfirmasi untuk klik tautan keluar; penutupan/reload dokumen memakai peringatan browser. Navigasi back/forward mengikuti state preservation Next.js dan belum diuji langsung di browser. Form tambah direset setelah berhasil dibuat agar tidak membuka ulang produk lama saat kembali ke halaman tambah.
 
@@ -119,11 +120,11 @@ Editor menggunakan perlindungan perubahan belum tersimpan yang sama dengan produ
 - Token CMS: `shared/design-system/cms.css`, mengikuti blok `.cms-shell` dari `.doc/ref/src/app/globals.css`. Font Google Sans normal/italic disalin dari referensi baru ke `public/fonts` agar runtime tidak bergantung pada folder referensi yang diabaikan Git.
 - Referensi CMS sudah diperbarui menjadi source project Intrio. Sidebar 256 px, layout responsif, header sticky, login card, list collection, input 36 px, tombol, kartu membulat, warna, dan ikon Lucide mengikuti `src/components/cms/dashboard.tsx`, `login-form.tsx`, serta primitive UI referensi. Identitas Produck dan menu Produk/Artikel/Media mengikuti domain aplikasi ini.
 - Navigasi desktop mengelompokkan Pages dan Collections dengan penghitung data; mobile memakai navigasi horizontal dan footer aksi di bawah konten. Penghitung memakai endpoint `/api/cms/summary` yang terlindungi, cache TanStack Query, dan invalidasi setelah mutation terkait.
-- Daftar produk/artikel memakai baris konten dengan aksi ikon di sisi kanan. Editor tetap memiliki tab dan panel publikasi, dengan aksi Simpan/Lihat Detail pada header sticky. Editor Home/Tentang tetap placeholder; Kontak memiliki pengaturan dan inbox tersendiri.
+- Daftar produk/artikel memakai baris konten dengan aksi ikon di sisi kanan. Editor tetap memiliki tab dan panel publikasi, dengan aksi Simpan/Lihat Detail pada header sticky. Editor Home tetap placeholder; Tentang memiliki satu field rich text dengan draft/publish, sedangkan Kontak memiliki pengaturan dan inbox tersendiri.
 - Kesamaan visual per viewport belum dikonfirmasi melalui screenshot karena browser automation tidak tersedia pada sesi perubahan desain ini. Review akhir desktop/mobile perlu dilakukan developer.
 - Pengecekan perubahan desain: TypeScript dan ESLint lolos; halaman login menghasilkan HTTP 200 dengan struktur card/ikon referensi, stylesheet CMS berhasil dikompilasi, dan endpoint ringkasan menolak request tanpa session dengan HTTP 401. Pengecekan ini tidak menggantikan review visual.
-- `/` memiliki landing awal; `/about` masih placeholder, sedangkan `/contact` memiliki form dan informasi kontak dinamis.
-- `/cms/landing-page`, `/cms/about`, dan `/cms/contact` merupakan placeholder terlindungi tanpa editor, sesuai rencana.
+- `/` memiliki landing awal; `/about` menampilkan rich text Published dari CMS dan `/contact` memiliki form serta informasi dinamis.
+- `/cms/landing-page` tetap placeholder; `/cms/about` memiliki editor rich text draft/publish, `/cms/contact` memiliki pengaturan dan inbox, serta `/cms/users` dan `/cms/settings` tersedia khusus Admin.
 - `/cms/media` menyediakan library gambar lokal/S3 dan picker reusable untuk integrasi collection berikutnya.
 - Collection produk dan blog, katalog/detail publik, penayangan review, dan editor rich text tersedia. Seeder JSON produk, artikel rich text, review demo, dan foto Pexels tersedia melalui `seed:content`.
 - Pintasan development mengarahkan ke halaman yang tersedia dan membuka modal untuk fitur yang belum tersedia. Pintasan tidak ditampilkan pada production.
@@ -145,7 +146,7 @@ Verifikasi browser untuk toolbar Tiptap, paste, undo/redo, cover, dirty state, k
 
 ## Seeder konten contoh
 
-Jalankan `bun run seed:content --check` untuk memvalidasi dataset, lalu `bun run seed:content` setelah database dimigrasi dan environment terisi. Runner menambahkan **5 produk dan 5 artikel berstatus Published**, masing-masing dengan gambar, serta satu review demonstrasi per produk. Deskripsi produk tetap teks biasa sesuai editor saat ini. Artikel mencakup H2/H3, tebal, miring, garis bawah, coret, daftar berpoin/bernomor, kutipan, tautan, inline code, blok kode, garis pemisah, dan pindah baris.
+Jalankan `bun run seed:content --check` untuk memvalidasi dataset, lalu `bun run seed:content` setelah database dimigrasi dan environment terisi. Runner menambahkan **5 produk dan 5 artikel berstatus Published**, masing-masing dengan gambar, serta satu review demonstrasi per produk. Deskripsi produk memakai JSON rich text; format string lama tetap diterima runner/API untuk kompatibilitas. Artikel mencakup H2/H3, tebal, miring, garis bawah, coret, daftar berpoin/bernomor, kutipan, tautan, inline code, blok kode, garis pemisah, dan pindah baris.
 
 Foto diambil menggunakan `PEXELS_API_KEY` server, divalidasi format/ukuran, kemudian disimpan melalui driver aktif yang sama dengan media CMS: folder lokal atau bucket S3 privat. Key ini tidak dikirim ke browser. Kredit fotografer dan tautan Pexels dicantumkan pada konten; metadata sumber tersimpan di `media.json`. Dokumentasi API: [Pexels](https://www.pexels.com/api/documentation/).
 
@@ -155,9 +156,9 @@ Jika upload terputus, metadata tetap berstatus UPLOADING agar dapat dilacak dan 
 
 ## Tema publik dan pagination
 
-Halaman publik menggunakan token warna, font lokal Google Sans, input, dan tombol yang sama dengan CMS. Beranda, header/navigasi aktif, katalog produk/artikel, detail, review, footer, dan halaman informasi memakai panel/card putih dengan aksen cokelat serta spacing yang konsisten. Halaman Tentang tetap placeholder; halaman Kontak tersedia dengan form, informasi dinamis, dan peta. Navigasi aktif memakai batas Suspense agar `usePathname` aman pada route dinamis dengan Cache Components.
+Halaman publik menggunakan token warna, font lokal Google Sans, input, dan tombol yang sama dengan CMS. Beranda, header/navigasi aktif, katalog produk/artikel, detail, review, footer, dan halaman informasi memakai panel/card putih dengan aksen cokelat serta spacing yang konsisten. Halaman Tentang dan Kontak tersedia sebagai konten dinamis yang dikelola lewat CMS. Navigasi aktif memakai batas Suspense agar `usePathname` aman pada route dinamis dengan Cache Components.
 
-Komponen `shared/ui/pagination.tsx` digunakan pada katalog produk, katalog artikel, review produk, koleksi CMS produk/artikel, dan library/picker media. Tampilannya panah kiri, nomor halaman, elipsis bila perlu, dan panah kanan; maksimum tujuh slot nomor/elipsis. Halaman aktif memiliki `aria-current`, arah yang tidak tersedia dinonaktifkan, dan pagination media memakai tombol `type=button` agar tidak menyimpan form editor. Navigasi publik mempertahankan filter pencarian/kategori melalui URL; review mempertahankan anchor menuju bagian ulasan.
+Komponen `shared/ui/pagination.tsx` digunakan pada katalog produk, katalog artikel, review produk, koleksi CMS produk/artikel, dan library/picker media. Tampilannya panah kiri, nomor halaman, elipsis bila perlu, dan panah kanan; maksimum tujuh slot nomor/elipsis. Seluruh pagination disembunyikan bila hanya ada nol/satu halaman. Halaman aktif memiliki `aria-current`, arah yang tidak tersedia dinonaktifkan, dan pagination media memakai tombol `type=button` agar tidak menyimpan form editor. Navigasi publik mempertahankan filter pencarian/kategori melalui URL; review mempertahankan anchor menuju bagian ulasan.
 
 Verifikasi versi 0.11.0: TypeScript, ESLint terarah, dan pemeriksaan rentang/markup pagination lolos. Tujuh halaman publik (beranda, produk, artikel, tentang, kontak, dan kedua detail contoh) mengembalikan HTTP 200. Verifikasi visual desktop/mobile serta interaksi klik melalui browser masih perlu dilakukan karena browser automation tidak tersedia pada sesi ini; tidak dijalankan build panjang.
 
@@ -185,13 +186,48 @@ Verifikasi versi 0.13.0: TypeScript, ESLint terarah, dan markup search/popup lol
 
 ## Galeri dan panel pembelian produk
 
-Detail produk menampilkan satu gambar utama dan pilihan thumbnail horizontal di bawahnya. Klik thumbnail mengganti gambar utama; tombol memiliki penanda aktif dan label aksesibilitas. Gambar utama memakai object-contain agar isi foto terlihat penuh. Galeri memakai data serta endpoint media produk yang sama, termasuk placeholder bila belum ada gambar. Identitas galeri/panel mengikuti slug agar pilihan gambar dan jumlah tidak terbawa ke produk lain.
+Detail produk menampilkan satu gambar utama dan pilihan thumbnail horizontal di bawahnya. Klik thumbnail mengganti gambar utama; tombol memiliki penanda aktif dan label aksesibilitas. Gambar utama memakai object-contain agar isi foto terlihat penuh. Galeri memakai data serta endpoint media produk yang sama, termasuk placeholder bila belum ada gambar. Pilihan thumbnail dan penghitung hanya ditampilkan jika gambar lebih dari satu. Identitas galeri/panel mengikuti slug agar pilihan gambar dan jumlah tidak terbawa ke produk lain.
 
-Panel di samping galeri memuat kategori, nama, ringkasan, placeholder harga, kontrol jumlah 1–99, serta tombol Tambah ke keranjang dan Checkout. Panel berpindah ke bawah galeri pada layar kecil. Cart/checkout masih UI saja: tombol dinonaktifkan dengan keterangan segera tersedia; tidak ada harga fiktif, perubahan schema, penyimpanan keranjang, atau pemrosesan pembayaran. Detail/deskripsi lengkap dipindahkan ke panel tersendiri setelah galeri/pembelian dan sebelum review; pagination review tetap tersedia.
+Panel di samping galeri memuat kategori, nama, ringkasan, placeholder harga, kontrol jumlah 1–99, serta tombol Tambah ke keranjang dan Checkout. Panel berpindah ke bawah galeri pada layar kecil. Cart/checkout masih UI saja: tombol dinonaktifkan dengan keterangan segera tersedia; tidak ada harga fiktif, perubahan schema, penyimpanan keranjang, atau pemrosesan pembayaran. Detail/deskripsi lengkap dipindahkan ke panel tersendiri setelah galeri/pembelian dan sebelum review; pagination review tersedia jika jumlah halaman lebih dari satu.
 
 Verifikasi versi 0.14.0: TypeScript, ESLint terarah, pemeriksaan markup galeri kosong/satu/beberapa gambar dan tombol pembelian, serta HTTP 200 pada dua detail contoh. Urutan detail sebelum review dan keberadaan panel pembelian terkonfirmasi. Verifikasi visual serta klik thumbnail/kontrol jumlah melalui browser belum dilakukan karena browser automation tidak tersedia.
 
+## Tentang dan rich text produk
+
+`/cms/about` memiliki satu field rich text dengan aksi Save as Draft/Publish di header. Konten Draft tidak dikirim sebagai konten halaman publik; `/about` menampilkan placeholder sampai dipublikasikan. Draft disimpan dengan model yang sama seperti produk/artikel: menjadikan halaman Draft menarik kontennya dari publik, bukan menyimpan salinan draft terpisah. Konflik versi ditolak. Perbandingan dirty state menggunakan dokumen kanonis, mengabaikan atribut default dan urutan mark dari Tiptap; membuka editor tanpa mengubah isi tidak memicu peringatan perubahan.
+
+Migrasi 0.15.0 mengubah deskripsi produk dari TEXT menjadi JSONB dalam transaksi. Seluruh teks dan line break lama dimasukkan sebagai teks literal ke dokumen rich text, lalu diverifikasi sama sebelum kolom lama diganti. Tidak ada interpretasi HTML dari data lama. Data, ID produk, galeri, review, versi, dan status tetap dipertahankan. API menerima dokumen Tiptap atau string legacy yang dikonversi menjadi dokumen; node/mark/tautan dibatasi seperti artikel (80.000 karakter, 2.000 node, 20 tingkat). Renderer produk mempertahankan line break legacy dan menggunakan renderer aman yang sama dengan blog/Tentang.
+
+`seed-data/interior/about.json` menyediakan satu profil demonstrasi dengan heading, tebal, daftar, kutipan, dan tautan kontak. Gunakan `bun run seed:about --check` lalu `bun run seed:about`; `seed:content` juga memuat about.json opsional. Konten yang sudah ada tidak ditimpa, termasuk status draft/publish. Dataset produk contoh sekarang memakai JSON rich text dan kredit foto berupa tautan aman.
+
+## Pengguna, author, dan pengaturan situs
+
+Menu **Pengguna** (`/cms/users`) khusus Admin untuk membuat akun nama/email/password dengan role Admin atau Editor serta mengubah role/status aktif akun lain. Password 8–128 karakter di-hash melalui Better Auth dan tidak dikembalikan ke klien. Perubahan akses mencabut session pengguna; akun nonaktif tidak dapat login atau mengakses API CMS. Akun sendiri dan akun bootstrap ADMIN_EMAIL dilindungi; perubahan administrator diserialisasi dan hak aktor diperiksa kembali di transaksi. Endpoint `/api/cms/users` dan `/api/cms/users/[id]` menolak Editor (403) serta pengguna tanpa session (401).
+
+Author artikel ditetapkan dari session pembuat oleh server dan tidak dapat dipalsukan lewat payload. Mengedit artikel tidak mengganti author aslinya. Daftar serta detail artikel publik menampilkan nama author, tanpa mengekspos email. Artikel lama yang belum memiliki author diatribusikan ke akun bootstrap saat `seed:admin` dijalankan; artikel seed baru memakai Admin aktif yang tersedia. Pengguna dinonaktifkan tanpa menghapus riwayat author.
+
+Menu **Pengaturan** (`/cms/settings`) khusus Admin memiliki tab General (nama website, bahasa Indonesia/Inggris) dan Appearance (lingkaran pilihan cokelat, biru, hijau, ungu, oranye). Penyimpanan menggunakan validasi serta konflik versi, menginvalidasi cache setting dan layout, lalu memperbarui provider klien. Nama situs dipakai pada logo, halaman login, footer, sambutan, dan template judul metadata. Warna hanya mengganti token aksen/secondary/ring; bentuk, spacing, dan layout tetap sama. Bahasa berlaku pada UI publik dan CMS, label/form/tombol/atribut aksesibilitas, metadata halaman umum, prompt editor, dan format tanggal CMS. Teks yang ditulis pengguna/author, kategori, serta pesan masuk tidak diterjemahkan otomatis.
+
+Kamus UI berada di `shared/site/messages-en.json`; komponen lokal membantu menerjemahkan teks statis serta kontrol tanpa mengubah konten editor. Pengaturan default adalah Produck / Bahasa Indonesia / cokelat. `getSiteSettings` menggunakan `use cache` dengan tag; data publik ini aman dipakai pada root layout/metadata tanpa pembacaan request-time di luar Suspense. Endpoint `/api/cms/settings` tetap khusus Admin dan mutation membutuhkan pemeriksaan origin/header CMS.
+
+Detail media pada library pengelolaan dibuka sebagai dialog berisi preview, metadata/alt text, dan aksi hapus. Picker gambar tetap memilih gambar langsung. Dialog ditutup saat keluar dari halaman/Activity, pencarian, pagination, atau penghapusan; perlindungan media yang masih digunakan tetap berlaku.
+
+Verifikasi 0.15.0–0.16.0: migrasi lokal dan seed Tentang berhasil, seed ulang tidak menduplikasi data. HTTP memverifikasi akses Admin/Editor, pembuatan/login/duplikasi akun, akun terlindungi, pencabutan session/nonaktif, penetapan author dan byline publik, pengaturan/konflik versi, dua bahasa serta warna/nama situs, dan draft Tentang tersembunyi sampai Publish. Pemeriksaan dokumen kanonis menolak false dirty state tetapi mendeteksi edit nyata. Rich text produk kompatibel dengan string legacy, tersimpan/render dengan aman; pagination satu halaman dan thumbnail tunggal tidak tampil. TypeScript/ESLint serta markup popup lolos. Verifikasi visual dan interaksi browser masih perlu dilakukan developer; tidak dijalankan build panjang. Data probe dibersihkan dan pengaturan/konten sementara dipulihkan.
+
 ## Changelog
+
+### 0.16.0 — 7 Desember 2026
+
+- Menyelesaikan revisi `.doc/note. md`: dirty state Tentang kanonis, draft/publish, serta status koleksi langsung setelah judul.
+- Menambahkan pengelolaan pengguna Admin/Editor, status aktif, perlindungan akun, dan author artikel dari session pembuat.
+- Menambahkan pengaturan nama situs, bahasa Indonesia/Inggris pada publik/CMS, serta pilihan warna aksen dengan layout tetap.
+- Memindahkan detail media ke popup dengan preview dan metadata; menerapkan migrasi role/author/setting serta menjaga akses akun legacy.
+
+### 0.15.0 — 7 Desember 2026
+
+- Mengaktifkan Tentang dengan satu field rich text dan seeder JSON yang mempertahankan konten CMS.
+- Mengubah deskripsi produk menjadi rich text dengan migrasi teks lama yang diverifikasi tanpa kehilangan isi.
+- Menyembunyikan thumbnail untuk galeri satu gambar dan seluruh pagination nol/satu halaman.
 
 ### 0.14.0 — 7 Desember 2026
 

@@ -1,0 +1,177 @@
+{
+  "content": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Produck adalah ruang untuk mempertemukan pilihan produk dengan cerita dan inspirasi penataan hunian. Kami membantu Anda mengenali detail setiap konsep sebelum menentukan pilihan yang sesuai dengan kebutuhan ruang."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Ruang yang dekat dengan keseharian"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Kami percaya bahwa "
+          },
+          {
+            "type": "text",
+            "text": "kenyamanan dimulai dari kebutuhan penghuni",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": ". Karena itu, inspirasi dalam katalog mempertimbangkan aktivitas harian, kebiasaan, dan karakter ruang, bukan hanya tampilannya."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 3
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Apa yang dapat Anda temukan"
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Koleksi konsep interior untuk ruang tamu, dapur, kamar tidur, kamar mandi, dan ruang kerja."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Galeri serta detail produk yang membantu membandingkan pilihan."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Artikel berisi ide, panduan, dan inspirasi penataan ruang."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "blockquote",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Setiap ruang memiliki cerita. Pilihan yang tepat dimulai dari memahami cara ruang itu digunakan."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Mari mulai percakapan"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Punya pertanyaan mengenai koleksi atau ingin mendiskusikan kebutuhan Anda? "
+          },
+          {
+            "type": "text",
+            "text": "Hubungi kami",
+            "marks": [
+              {
+                "type": "link",
+                "attrs": {
+                  "href": "/contact"
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " melalui form kontak yang tersedia."
+          }
+        ]
+      },
+      {
+        "type": "horizontalRule"
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Konten ini merupakan contoh profil untuk demonstrasi boilerplate. Sesuaikan dengan identitas dan informasi usaha Anda melalui CMS.",
+            "marks": [
+              {
+                "type": "italic"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

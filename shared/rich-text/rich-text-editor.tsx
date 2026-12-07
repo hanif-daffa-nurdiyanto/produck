@@ -1,5 +1,9 @@
 "use client";
 
+import { useSiteSettings } from "@/shared/site/site-settings-provider";
+import { translate } from "@/shared/site/translate";
+import { SiteText } from "@/shared/site/site-text";
+import { SiteButton } from "@/shared/site/localized-elements";
 import { useEffect, useId, useState } from "react";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -9,8 +13,9 @@ import { safeHref } from "./validation";
 
 const toolbarButtonClass = (active = false) => `inline-flex size-9 shrink-0 items-center justify-center rounded-md transition-colors disabled:pointer-events-none disabled:opacity-40 ${active ? "bg-primary text-primary-foreground" : "text-muted hover:bg-secondary hover:text-foreground"}`;
 
-const RichTextEditor = ({ value, onChange, disabled = false, className = "" }: { value: RichDocument; onChange: (value: RichDocument) => void; disabled?: boolean; className?: string }) => {
+const RichTextEditor = ({ value, onChange, disabled = false, className = "", label = "Isi artikel" }: { value: RichDocument; onChange: (value: RichDocument) => void; disabled?: boolean; className?: string; label?: string }) => {
   const labelId = useId();
+  const { settings } = useSiteSettings();
   const [error, setError] = useState("");
   const editor = useEditor({
     extensions: [StarterKit.configure({ heading: { levels: [2, 3] }, link: { openOnClick: false, autolink: false, linkOnPaste: false } })],
@@ -43,28 +48,28 @@ const RichTextEditor = ({ value, onChange, disabled = false, className = "" }: {
 
   return (
     <div className={`flex flex-col ${className}`}>
-      <p id={labelId} className="mb-2 text-sm font-medium">Isi artikel</p>
+      <p id={labelId} className="mb-2 text-sm font-medium"><SiteText text={label} /></p>
       <div className="flex flex-1 flex-col overflow-hidden rounded-lg border border-border bg-background">
         <div role="group" aria-label="Format artikel" className="flex flex-wrap items-center gap-1 border-b border-border p-2">
-          {buttons.map(({ label, icon: Icon, active, run }) => <button key={label} type="button" disabled={disabled} aria-label={label} title={label} aria-pressed={!!active} onClick={run}
-            className={toolbarButtonClass(!!active)}><Icon size={18} aria-hidden="true" /></button>)}
-          <button type="button" disabled={!editor || disabled} aria-label="Atur tautan" title="Atur tautan" aria-pressed={!!selection?.link} className={toolbarButtonClass(!!selection?.link)} onClick={() => {
+          {buttons.map(({ label, icon: Icon, active, run }) => <SiteButton key={label} type="button" disabled={disabled} aria-label={label} title={label} aria-pressed={!!active} onClick={run}
+            className={toolbarButtonClass(!!active)}><Icon size={18} aria-hidden="true" /></SiteButton>)}
+          <SiteButton type="button" disabled={!editor || disabled} aria-label="Atur tautan" title="Atur tautan" aria-pressed={!!selection?.link} className={toolbarButtonClass(!!selection?.link)} onClick={() => {
             if (!editor) return;
-            const input = window.prompt("URL tautan (kosongkan untuk melepas tautan)", editor.getAttributes("link").href || "");
+            const input = window.prompt(translate("URL tautan (kosongkan untuk melepas tautan)", settings.language), editor.getAttributes("link").href || "");
             if (input === null) return;
             if (!input.trim()) { setError(""); editor.chain().focus().extendMarkRange("link").unsetLink().run(); return; }
             const href = safeHref(input.trim());
             if (!href) { setError("Gunakan tautan http, https, mailto, tel, atau path internal yang valid."); return; }
             setError(""); editor.chain().focus().extendMarkRange("link").setLink({ href }).run();
-          }}><Link2 size={18} aria-hidden="true" /></button>
+          }}><Link2 size={18} aria-hidden="true" /></SiteButton>
           <span aria-hidden="true" className="mx-1 h-5 border-l border-border" />
-          <button type="button" disabled={!editor || disabled} aria-label="Urungkan perubahan" title="Urungkan perubahan" className={toolbarButtonClass()} onClick={() => editor?.chain().focus().undo().run()}><Undo2 size={18} aria-hidden="true" /></button>
-          <button type="button" disabled={!editor || disabled} aria-label="Ulangi perubahan" title="Ulangi perubahan" className={toolbarButtonClass()} onClick={() => editor?.chain().focus().redo().run()}><Redo2 size={18} aria-hidden="true" /></button>
+          <SiteButton type="button" disabled={!editor || disabled} aria-label="Urungkan perubahan" title="Urungkan perubahan" className={toolbarButtonClass()} onClick={() => editor?.chain().focus().undo().run()}><Undo2 size={18} aria-hidden="true" /></SiteButton>
+          <SiteButton type="button" disabled={!editor || disabled} aria-label="Ulangi perubahan" title="Ulangi perubahan" className={toolbarButtonClass()} onClick={() => editor?.chain().focus().redo().run()}><Redo2 size={18} aria-hidden="true" /></SiteButton>
         </div>
-        {!editor && <p role="status" className="p-4 text-sm text-muted">Memuat editor…</p>}
+        {!editor && <p role="status" className="p-4 text-sm text-muted"><SiteText text={"Memuat editor…"} /></p>}
         <EditorContent editor={editor} className="rich-text-editor-content flex flex-1 flex-col" />
       </div>
-      {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-red-700"><SiteText text={error} /></p>}
     </div>
   );
 };

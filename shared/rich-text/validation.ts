@@ -14,7 +14,7 @@ const parseRichText = (value: unknown): RichDocument => {
   let count = 0;
   let characters = 0;
   const blocks = ["paragraph", "heading", "bulletList", "orderedList", "blockquote", "codeBlock", "horizontalRule"];
-  const fail = (): never => { throw new Error("Format artikel tidak valid atau melewati batas 80.000 karakter, 2.000 node, atau 20 tingkat."); };
+  const fail = (): never => { throw new Error("Format rich text tidak valid atau melewati batas 80.000 karakter, 2.000 node, atau 20 tingkat."); };
   const visit = (raw: unknown, parent: string, depth: number): RichNode => {
     if (++count > 2000 || depth > 20 || !raw || typeof raw !== "object") return fail();
     const node = raw as Record<string, unknown>;

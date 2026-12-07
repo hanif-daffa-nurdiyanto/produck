@@ -1,0 +1,25 @@
+## revisi:
+- [x] saat pindah dari tentang kami dan pindah page ada peringatan perubahan padahala belum ada perubahan
+- [x] buat tentang kami menggunkan draft dan publish seperti product dan blog
+- [x] di cms list product dan bloct pindahkan label published ke setelah judul jangan disitu
+
+
+## Featuere user
+- [x] di cms ada menu baru user, admin bisa menambahakan user baru yang bisa akses cms
+- [x] di blog nanti ada bagian author sesuai user yang menulis
+
+## Page setting
+- [x] tab 2, apperanche(terdapat selection circle warna, untuk mengubah warna tapi design)
+- [x] tab 1, general(edit nama website, ganti bahasa)
+
+## Perbaikan Media 
+- [x] Buat detail menjadi popup
+
+## lain lain
+
+
+## Implementasi 0.16.0
+- Role disepakati: Admin mengelola pengguna/pengaturan, Editor mengelola konten/media/inbox.
+- Bahasa Indonesia/Inggris berlaku pada antarmuka publik dan CMS; konten penulis tidak diterjemahkan.
+- Author mengikuti pembuat artikel dan dipertahankan saat diedit pengguna lain.
+- API, validasi, akses, publikasi, seed, bahasa, warna, serta markup popup sudah diperiksa; review visual/interaksi browser tetap perlu dilakukan developer.

@@ -1,5 +1,6 @@
 "use client";
 
+import { SiteText } from "@/shared/site/site-text";
 import { useState, useTransition } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { authClient } from "../lib/auth-client";
@@ -30,9 +31,9 @@ const LogoutButton = () => {
     <div>
       <CmsButton variant="ghost" onClick={logout} disabled={pending} className="w-full justify-start">
         <LogOut size={16} />
-        {pending ? "Memproses…" : "Keluar"}
+        <SiteText text={pending ? "Memproses…" : "Keluar"} />
       </CmsButton>
-      {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-destructive"><SiteText text={error} /></p>}
     </div>
   );
 };

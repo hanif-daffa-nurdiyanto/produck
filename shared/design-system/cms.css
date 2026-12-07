@@ -21,14 +21,14 @@
   --background: #f8f7f5;
   --foreground: #29221d;
   --surface: #ffffff;
-  --primary: #805231;
+  --primary: var(--brand-primary, #805231);
   --primary-foreground: #ffffff;
-  --secondary: #f1ece7;
-  --accent: #eee6de;
+  --secondary: var(--brand-secondary, #f1ece7);
+  --accent: var(--brand-accent, #eee6de);
   --muted: #786d64;
   --border: #e7e0d9;
   --input: #d9d0c8;
-  --ring: #a47d60;
+  --ring: var(--brand-ring, #a47d60);
   --destructive: #bd3e37;
   font-family: "CMS Google Sans", Helvetica, Arial, sans-serif;
 }

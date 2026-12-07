@@ -33,8 +33,8 @@ const seedAdmin = async () => {
     await database.$transaction(async (transaction) => {
       const user = await transaction.user.upsert({
         where: { email },
-        create: { id: randomUUID(), email, name },
-        update: { name },
+        create: { id: randomUUID(), email, name, role: "ADMIN", isActive: true },
+        update: { name, role: "ADMIN", isActive: true },
       });
       await transaction.account.upsert({
         where: { providerId_accountId: { providerId: "credential", accountId: user.id } },
@@ -45,6 +45,7 @@ const seedAdmin = async () => {
         update: { password: passwordHash },
       });
       if (!unchanged) await transaction.session.deleteMany({ where: { userId: user.id } });
+      await transaction.blog.updateMany({ where: { authorId: null }, data: { authorId: user.id } });
     });
 
     console.info("Akun admin berhasil disinkronkan dari environment.");

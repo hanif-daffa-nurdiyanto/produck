@@ -1,6 +1,9 @@
-import { InformationPage } from "@/modules/site-pages";
+import { localizedPageMetadata } from "@/modules/settings/server/page-metadata";
+import { Suspense } from "react";
+import { AboutPage } from "@/modules/about";
+import { PageSkeleton } from "@/shared/ui/page-skeleton";
 
-const metadata = { title: "Tentang kami" };
-const AboutPage = () => <InformationPage page="about" />;
+const generateMetadata = localizedPageMetadata("Tentang kami", "About us");
+const Page = () => <Suspense fallback={<PageSkeleton />}><AboutPage /></Suspense>;
 
-export { metadata, AboutPage as default };
+export { generateMetadata, Page as default };

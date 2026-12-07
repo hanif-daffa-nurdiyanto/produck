@@ -1,8 +1,8 @@
-import { requireAdminSession } from "@/modules/auth";
+import { requireCmsSession } from "@/modules/auth";
 import { MediaLibrary } from "./media-library";
 
 const MediaPage = async () => {
-  await requireAdminSession();
+  await requireCmsSession();
   return <MediaLibrary />;
 };
 

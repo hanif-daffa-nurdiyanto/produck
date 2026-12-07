@@ -1,4 +1,5 @@
 import type { ProductFilters, ProductInput } from "../types";
+import { toRichDocument } from "@/shared/rich-text/document";
 
 class ProductError extends Error {
   constructor(message: string, public status = 400, public fields: Record<string, string> = {}) { super(message); }
@@ -24,7 +25,9 @@ const parseProductInput = (data: unknown, updating = false): ProductInput => {
   const slug = text("slug", "Slug", 160);
   if (!SLUG_PATTERN.test(slug)) fields.slug = "Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung antar-kata.";
   const summary = text("summary", "Ringkasan", 500, false);
-  const description = text("description", "Deskripsi", 20_000, false);
+  let description;
+  try { description = toRichDocument(value.description ?? ""); }
+  catch (error) { fields.description = error instanceof Error ? error.message : "Deskripsi tidak valid."; }
   const category = text("category", "Kategori", 100);
   const status = value.status;
   if (status !== "DRAFT" && status !== "PUBLISHED") fields.status = "Status tidak valid.";

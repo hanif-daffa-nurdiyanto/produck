@@ -2,6 +2,9 @@ import { SeedError } from "./seed-error";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { toRichDocument } from "../../../shared/rich-text/document";
+import { parseRichText } from "../../../shared/rich-text/validation";
+import type { RichDocument } from "../../../shared/rich-text/types";
 import { parseProductInput } from "../../../modules/products/lib/product-validation";
 import { parseBlogInput } from "../../../modules/blog/lib/blog-validation";
 import { parseContactDetails, parseContactMessage } from "../../../modules/contact/lib/contact-validation";
@@ -14,7 +17,7 @@ type SeedProduct = ProductInput & { id: string };
 type SeedBlog = BlogInput & { id: string };
 type SeedReview = { id: string; productId: string; reviewerName: string; rating: number; content: string };
 type ContactSeed = { settings: ContactDetails; messages: (ContactMessageInput & { id: string; read: boolean })[] };
-type Dataset = { contact?: ContactSeed; namespace: string; media: (SeedMedia & { id: string })[]; products: SeedProduct[]; articles: SeedBlog[]; reviews: SeedReview[] };
+type Dataset = { about?: RichDocument; contact?: ContactSeed; namespace: string; media: (SeedMedia & { id: string })[]; products: SeedProduct[]; articles: SeedBlog[]; reviews: SeedReview[] };
 
 const seedId = (namespace: string, kind: string, key: string) => {
   const bytes = createHash("sha256").update(`${namespace}:${kind}:${key}`).digest().subarray(0, 16);
@@ -61,8 +64,13 @@ const loadDataset = async (directory: string): Promise<Dataset> => {
   const products = (await list("products")).map((item) => {
     if (!Array.isArray(item.images)) throw new SeedError("Images produk harus berupa array key media.");
     const images = item.images.map(findMedia);
-    const credits = images.map((photo) => `Foto oleh ${photo.photographer} di Pexels: ${photo.sourceUrl}`).join("\n");
-    const input = parseProductInput({ ...item, description: `${text(item.description, "Deskripsi", 18000)}\n\n${credits}`, mediaIds: images.map((photo) => photo.id) });
+    const description = toRichDocument(item.description ?? "");
+    for (const photo of images) description.content.push({ type: "paragraph", content: [
+      { type: "text", text: `Foto oleh ${photo.photographer} di ` },
+      { type: "text", text: "Pexels", marks: [{ type: "link", attrs: { href: photo.sourceUrl } }] },
+      { type: "text", text: "." },
+    ] });
+    const input = parseProductInput({ ...item, description, mediaIds: images.map((photo) => photo.id) });
     return { ...input, id: seedId(namespace, "product", input.slug) };
   });
   const articles = (await list("articles")).map((item) => {
@@ -105,7 +113,14 @@ const loadDataset = async (directory: string): Promise<Dataset> => {
     unique(messages.map((item) => item.id), "Key pesan kontak");
     contact = { settings, messages };
   }
-  return { namespace, media, products, articles, reviews, ...(contact && { contact }) };
+  let about: RichDocument | undefined;
+  let rawAbout: unknown;
+  try { rawAbout = await read("about"); }
+  catch (error) {
+    if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) throw error;
+  }
+  if (rawAbout !== undefined) about = parseRichText(record(rawAbout).content);
+  return { namespace, media, products, articles, reviews, ...(contact && { contact }), ...(about && { about }) };
 };
 
 export { loadDataset };

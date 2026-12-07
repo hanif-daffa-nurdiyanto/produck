@@ -3,7 +3,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
 import { getDatabase } from "@/shared/lib/prisma";
-import { getAdminSession } from "@/modules/auth";
+import { getCmsSession } from "@/modules/auth";
 import { MEDIA_PAGE_SIZE } from "../constants";
 import type { MediaFilters, MediaItem } from "../types";
 import { MediaError } from "./media-error";
@@ -13,7 +13,7 @@ import { validateUpload } from "./upload-validation";
 type MediaRecord = Prisma.MediaGetPayload<{ include: { _count: { select: { usages: true } } } }>;
 
 const requireMediaAdmin = async () => {
-  if (!await getAdminSession()) throw new MediaError("Session berakhir. Silakan login kembali.", 401);
+  if (!await getCmsSession()) throw new MediaError("Session berakhir. Silakan login kembali.", 401);
 };
 
 const toMediaItem = (media: MediaRecord): MediaItem => ({

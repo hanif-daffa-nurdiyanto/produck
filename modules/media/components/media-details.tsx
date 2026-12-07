@@ -1,5 +1,7 @@
 "use client";
 
+import { SiteText } from "@/shared/site/site-text";
+import { SiteButton, SiteTextarea, SiteSection } from "@/shared/site/localized-elements";
 import { useId, useRef, useState } from "react";
 import { useMediaAlt, useMediaDelete } from "../hooks/use-media";
 import type { MediaItem } from "../types";
@@ -14,10 +16,10 @@ const MediaDetails = ({ media, onDeleted }: { media: MediaItem; onDeleted: () =>
   const busy = save.isPending || deletion.isPending;
 
   return (
-    <section aria-label="Detail media" className="cms-panel space-y-5 p-6">
+    <SiteSection aria-label="Detail media" className="cms-panel space-y-5 p-6">
       <div>
         <h2 className="break-words text-lg font-medium">{media.name}</h2>
-        <p className="mt-2 text-sm text-muted">{media.mimeType} · {(media.size / 1024 / 1024).toFixed(2)} MB · Digunakan {media.usageCount} kali</p>
+        <p className="mt-2 text-sm text-muted">{media.mimeType} · {(media.size / 1024 / 1024).toFixed(2)}<SiteText text={" MB · Digunakan "} />{media.usageCount}<SiteText text={" kali"} /></p>
       </div>
       {media.status === "READY" && (
         <form onSubmit={(event) => {
@@ -27,35 +29,35 @@ const MediaDetails = ({ media, onDeleted }: { media: MediaItem; onDeleted: () =>
           setAlt(value);
           save.mutate({ id: media.id, alt: value });
         }}>
-          <label htmlFor={inputId} className="block text-sm font-medium">Alt text</label>
-          <p className="mt-1 text-sm text-muted">Deskripsikan gambar untuk membantu pengguna pembaca layar.</p>
-          <textarea id={inputId} value={alt} maxLength={500} disabled={busy} rows={3}
+          <label htmlFor={inputId} className="block text-sm font-medium"><SiteText text={"Alt text"} /></label>
+          <p className="mt-1 text-sm text-muted"><SiteText text={"Deskripsikan gambar untuk membantu pengguna pembaca layar."} /></p>
+          <SiteTextarea id={inputId} value={alt} maxLength={500} disabled={busy} rows={3}
             onChange={(event) => { setAlt(event.target.value); save.reset(); }}
             className="mt-3 w-full border border-border bg-background px-4 py-3" />
-          <button type="submit" disabled={busy || alt === media.alt}
+          <SiteButton type="submit" disabled={busy || alt === media.alt}
             className="cms-button cms-button-primary mt-3 disabled:opacity-50">
-            {save.isPending ? "Menyimpan…" : "Simpan alt text"}
-          </button>
-          {save.isSuccess && <p role="status" className="mt-3 text-sm text-primary">Alt text tersimpan.</p>}
-          {save.error && <p role="alert" className="mt-3 text-sm text-destructive">{save.error.message}</p>}
+            <SiteText text={save.isPending ? "Menyimpan…" : "Simpan alt text"} />
+          </SiteButton>
+          {save.isSuccess && <p role="status" className="mt-3 text-sm text-primary"><SiteText text={"Alt text tersimpan."} /></p>}
+          {save.error && <p role="alert" className="mt-3 text-sm text-destructive"><SiteText text={save.error.message} /></p>}
         </form>
       )}
-      {media.status !== "READY" && <p className="text-sm text-muted">{media.status === "DELETING"
+      {media.status !== "READY" && <p className="text-sm text-muted"><SiteText text={media.status === "DELETING"
         ? "Penghapusan belum selesai. Coba hapus kembali."
-        : "Upload belum selesai. Jika terputus, media dapat dibersihkan setelah 15 menit."}</p>}
+        : "Upload belum selesai. Jika terputus, media dapat dibersihkan setelah 15 menit."} /></p>}
       <div className="border-t border-border pt-5">
-        <button type="button" disabled={busy || media.usageCount > 0} onClick={() => { deletion.reset(); dialog.current?.showModal(); }}
-          className="cms-button cms-button-outline text-destructive disabled:opacity-50">Hapus media</button>
-        {media.usageCount > 0 && <p className="mt-2 text-sm text-muted">Lepaskan pemakaian media sebelum menghapusnya.</p>}
-        {deletion.error && <p role="alert" className="mt-3 text-sm text-destructive">{deletion.error.message}</p>}
+        <SiteButton type="button" disabled={busy || media.usageCount > 0} onClick={() => { deletion.reset(); dialog.current?.showModal(); }}
+          className="cms-button cms-button-outline text-destructive disabled:opacity-50"><SiteText text={"Hapus media"} /></SiteButton>
+        {media.usageCount > 0 && <p className="mt-2 text-sm text-muted"><SiteText text={"Lepaskan pemakaian media sebelum menghapusnya."} /></p>}
+        {deletion.error && <p role="alert" className="mt-3 text-sm text-destructive"><SiteText text={deletion.error.message} /></p>}
       </div>
       <dialog ref={dialog} aria-labelledby={titleId} onCancel={(event) => { if (deletion.isPending) event.preventDefault(); }}
         className="fixed inset-0 m-auto w-[calc(100%_-_2rem)] max-w-md border border-border bg-surface p-8 text-foreground backdrop:bg-black/40">
-        <h2 id={titleId} className="text-xl font-medium">Hapus media ini?</h2>
-        <p className="mt-3 break-words leading-7 text-muted">Gambar “{media.name}” akan dihapus secara permanen.</p>
+        <h2 id={titleId} className="text-xl font-medium"><SiteText text={"Hapus media ini?"} /></h2>
+        <p className="mt-3 break-words leading-7 text-muted"><SiteText text={"Gambar “"} />{media.name}<SiteText text={"” akan dihapus secara permanen."} /></p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <button type="button" disabled={deletion.isPending} onClick={() => dialog.current?.close()} className="cms-button cms-button-outline">Batal</button>
-          <button type="button" disabled={deletion.isPending} className="cms-button cms-button-destructive disabled:opacity-50"
+          <SiteButton type="button" disabled={deletion.isPending} onClick={() => dialog.current?.close()} className="cms-button cms-button-outline"><SiteText text={"Batal"} /></SiteButton>
+          <SiteButton type="button" disabled={deletion.isPending} className="cms-button cms-button-destructive disabled:opacity-50"
             onClick={async () => {
               try {
                 await deletion.mutateAsync(media.id);
@@ -63,11 +65,11 @@ const MediaDetails = ({ media, onDeleted }: { media: MediaItem; onDeleted: () =>
                 onDeleted();
               } catch { dialog.current?.close(); }
             }}>
-            {deletion.isPending ? "Menghapus…" : "Hapus permanen"}
-          </button>
+            <SiteText text={deletion.isPending ? "Menghapus…" : "Hapus permanen"} />
+          </SiteButton>
         </div>
       </dialog>
-    </section>
+    </SiteSection>
   );
 };
 
