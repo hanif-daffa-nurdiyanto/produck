@@ -1,6 +1,6 @@
 # Produck
 
-Versi **0.16.0** — katalog produk, blog rich text, CMS sesuai referensi baru, dan library media lokal/S3.
+Versi **0.16.1** — katalog produk, blog rich text, CMS sesuai referensi baru, dan library media lokal/S3.
 
 ## Stack
 
@@ -215,6 +215,10 @@ Detail media pada library pengelolaan dibuka sebagai dialog berisi preview, meta
 Verifikasi 0.15.0–0.16.0: migrasi lokal dan seed Tentang berhasil, seed ulang tidak menduplikasi data. HTTP memverifikasi akses Admin/Editor, pembuatan/login/duplikasi akun, akun terlindungi, pencabutan session/nonaktif, penetapan author dan byline publik, pengaturan/konflik versi, dua bahasa serta warna/nama situs, dan draft Tentang tersembunyi sampai Publish. Pemeriksaan dokumen kanonis menolak false dirty state tetapi mendeteksi edit nyata. Rich text produk kompatibel dengan string legacy, tersimpan/render dengan aman; pagination satu halaman dan thumbnail tunggal tidak tampil. TypeScript/ESLint serta markup popup lolos. Verifikasi visual dan interaksi browser masih perlu dilakukan developer; tidak dijalankan build panjang. Data probe dibersihkan dan pengaturan/konten sementara dipulihkan.
 
 ## Changelog
+
+### 0.16.1 — 7 Desember 2026
+
+- Panah dropdown CMS dan situs publik diberi jarak 12 px dari sisi kanan, dengan ruang teks agar tidak bertabrakan dengan ikon. Kontrol select tetap native; mode forced colors memakai panah bawaan browser.
 
 ### 0.16.0 — 7 Desember 2026
 
