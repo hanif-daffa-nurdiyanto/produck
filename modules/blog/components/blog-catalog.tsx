@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Search } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Pagination } from "@/shared/ui/pagination";
-import { cmsButtonClass } from "@/shared/ui/cms/cms-button";
+import { CatalogSearch } from "@/shared/ui/catalog-search";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { usePublicBlogs } from "../hooks/use-blog";
@@ -20,14 +20,8 @@ const BlogCatalog = ({ filters, initialData }: { filters: BlogFilters; initialDa
   return (
     <div className="space-y-6">
       <header className="mb-8"><p className="text-xs font-semibold uppercase tracking-widest text-primary">Cerita & inspirasi</p><h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Artikel & inspirasi</h1><p className="mt-3 max-w-2xl leading-7 text-muted">Ide, panduan, dan cerita untuk menghadirkan suasana baru di ruang Anda.</p></header>
-      <form key={filters.search} className="public-panel flex flex-wrap items-end gap-3 p-5 sm:p-6" onSubmit={(event) => {
-        event.preventDefault(); const form = new FormData(event.currentTarget);
-        startTransition(() => router.push(`/blog?${blogParams({ search: String(form.get("search") || "").trim(), page: 1 })}`, { scroll: false }));
-      }}>
-        <label className="min-w-0 flex-1 text-sm font-medium">Cari artikel<input name="search" type="search" maxLength={100} defaultValue={filters.search} className="mt-2 block w-full border border-border bg-surface px-4 py-3" /></label>
-        <button disabled={pending} className={cmsButtonClass()}><Search size={16} aria-hidden="true" />Cari</button>
-      </form>
-      {filters.search.length > 0 && <Link href="/blog" className={cmsButtonClass("outline")}>Reset pencarian</Link>}
+      <CatalogSearch key={filters.search} label="Cari artikel" search={filters.search} pending={pending}
+        onApply={(search) => startTransition(() => router.push(`/blog?${blogParams({ search, page: 1 })}`, { scroll: false }))} />
       <p role="status" className="text-sm text-muted">{pending || query.isFetching ? "Memperbarui artikel…" : `${data.total} artikel`}</p>
       {query.error && <div role="alert" className="space-y-3 text-sm text-destructive"><p>{query.error.message}</p><button type="button" onClick={() => query.refetch()} className="underline">Coba kembali</button></div>}
       {data.items.length === 0 && <div className="public-panel space-y-4 p-12 text-center"><p className="text-muted">Belum ada artikel pada halaman ini.</p><Link href="/blog" className="underline">Lihat semua artikel</Link></div>}

@@ -1,6 +1,6 @@
 # Produck
 
-Versi **0.12.0** — katalog produk, blog rich text, CMS sesuai referensi baru, dan library media lokal/S3.
+Versi **0.13.0** — katalog produk, blog rich text, CMS sesuai referensi baru, dan library media lokal/S3.
 
 ## Stack
 
@@ -175,7 +175,21 @@ Jalankan `bun run db:generate` dan `bun run db:deploy` pada instalasi lain, lalu
 
 Pada versi 0.12.0, migrasi lokal diterapkan dan seed kontak berhasil; seed ulang membuat 0 pengaturan/0 pesan baru. Pemeriksaan integrasi HTTP berhasil untuk submit dengan perusahaan kosong, validasi input/map, pembatasan body/origin/honeypot/rate limit, pengaturan admin dan konflik versi, inbox privat, serta perubahan status baca. Data probe dibersihkan setelah verifikasi. TypeScript dan ESLint terarah lolos; belum dilakukan build panjang atau verifikasi visual browser.
 
+## Search dan filter katalog
+
+Pencarian publik produk/artikel menggunakan `shared/ui/catalog-search.tsx`, berupa input dengan ikon pencarian tanpa pembungkus card. Tekan Enter atau ikon pencarian untuk menerapkan kata kunci; ikon X menghapus pencarian. Pada produk, ikon slider membuka dialog kategori dengan tombol Reset/Terapkan. Filter aktif ditandai pada ikon dan chip kategori yang dapat dihapus. Dialog dapat ditutup dengan tombol X, Escape, atau klik backdrop; draft kategori yang dibatalkan tidak diterapkan.
+
+Pencarian mempertahankan kategori aktif dan penerapan kategori mempertahankan kata kunci; keduanya kembali ke halaman pertama. Navigasi URL/back/forward tetap mengisi kontrol berdasarkan filter yang diterapkan. Artikel tetap memakai pencarian tanpa filter kategori karena model artikel belum memiliki kategori. Layout dan popup memakai token cokelat/putih, border, serta tombol tema yang sama.
+
+Verifikasi versi 0.13.0: TypeScript, ESLint terarah, dan markup search/popup lolos. Katalog produk/artikel dengan dan tanpa query mengembalikan HTTP 200. Struktur memastikan dialog di luar form pencarian, input tidak dibungkus card, indikator filter aktif tersedia, dan kontrol nonaktif saat navigasi sedang diproses. Verifikasi visual/interaksi klik browser belum tersedia pada sesi ini.
+
 ## Changelog
+
+### 0.13.0 — 7 Desember 2026
+
+- Mengeluarkan search produk/artikel dari card dan menyamakannya menjadi baris input dengan ikon pencarian.
+- Memindahkan kategori produk ke popup dari tombol ikon slider, dengan reset/terapkan, penanda aktif, dan chip penghapus kategori.
+- Mempertahankan pencarian/kategori lewat URL dan mereset pagination ke halaman pertama ketika filter diterapkan.
 
 ### 0.12.0 — 7 Desember 2026
 
